@@ -22,7 +22,8 @@ function initAuth() {
       window.APP_CONFIG.SUPABASE_ANON_KEY
     );
     authState.client.auth.onAuthStateChange((_event, session) => {
-      handleSession(session);
+      // 콜백 안에서 바로 DB를 조회하면 응답이 막힐 수 있어 한 박자 뒤에 처리합니다.
+      setTimeout(() => handleSession(session), 0);
     });
     authState.client.auth.getSession().then(({ data }) => handleSession(data.session));
   } else {
@@ -34,11 +35,12 @@ async function handleSession(session) {
   authState.user = session ? session.user : null;
   authState.profile = null;
   if (authState.user && authState.client) {
-    const { data } = await authState.client
+    const { data, error } = await authState.client
       .from('profiles')
       .select('*')
       .eq('id', authState.user.id)
       .maybeSingle();
+    if (error) console.error('프로필 조회 실패:', error.message);
     authState.profile = data || null;
   }
   renderAuthHeader();
