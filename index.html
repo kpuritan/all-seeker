@@ -124,6 +124,7 @@
         <!-- Auth Buttons -->
         <div id="authLoggedIn" class="hidden items-center gap-2 shrink-0 whitespace-nowrap">
           <span id="authUserName" class="text-xs font-bold text-slate-700"></span>
+          <button id="adminMenuBtn" onclick="navigateTo('admin')" class="hidden px-3 py-1.5 rounded-lg bg-[#1A365D] hover:bg-slate-800 text-white text-xs font-bold transition">관리자 페이지</button>
           <button onclick="signOutUser()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">로그아웃</button>
         </div>
         <div id="authLoggedOut" class="flex items-center gap-1.5">
@@ -642,6 +643,8 @@
   <script src="./js/config.js"></script>
   <script src="./js/data.js"></script>
   <script src="./js/app.js"></script>
+  <script src="./js/db.js"></script>
+  <script src="./js/admin.js"></script>
   <script src="./js/auth.js"></script>
 </body>
 </html>

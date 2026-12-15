@@ -44,6 +44,14 @@ async function handleSession(session) {
     authState.profile = data || null;
   }
   renderAuthHeader();
+  if (typeof appState !== 'undefined' && appState.currentPage === 'admin' && typeof renderApp === 'function') renderApp();
+
+  // 로그인 사용자가 바뀔 때만 자료를 다시 불러옵니다. (관리자는 비공개 자료도 보임)
+  const uid = authState.user ? authState.user.id : null;
+  if (uid !== authState.catalogUserId) {
+    authState.catalogUserId = uid;
+    if (typeof loadCatalog === 'function') loadCatalog();
+  }
 }
 
 function renderAuthHeader() {
@@ -61,6 +69,8 @@ function renderAuthHeader() {
     const label = (p && p.name) || meta.name || authState.user.email || '회원';
     const roleLabel = p && p.role === 'admin' ? ' (관리자)' : (p && p.role === 'teacher' ? ' 선생님' : '');
     if (name) name.textContent = label + roleLabel;
+    const adminBtn = document.getElementById('adminMenuBtn');
+    if (adminBtn) adminBtn.classList.toggle('hidden', !(p && p.role === 'admin'));
   } else {
     inn.classList.add('hidden');
     inn.classList.remove('flex');

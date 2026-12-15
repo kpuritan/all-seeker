@@ -101,6 +101,9 @@ function renderApp() {
     case 'library':
       container.innerHTML = renderLibraryPage();
       break;
+    case 'admin':
+      container.innerHTML = renderAdminPage();
+      break;
     default:
       container.innerHTML = renderHomePage();
   }
@@ -1050,7 +1053,9 @@ function resetAllFilters() {
 // ==========================================
 function renderProductDetailPage() {
   const prod = MOCK_PRODUCTS.find(p => p.id === appState.selectedProductId) || MOCK_PRODUCTS[0];
-  const author = MOCK_AUTHORS.find(a => a.id === prod.authorId) || MOCK_AUTHORS[0];
+  const author = prod.authorId === 'author_db'
+    ? { id: 'author_db', name: prod.authorName, badge: '공식 자료', role: '1318내신닷컴', intro: '1318내신닷컴이 직접 제작·검수한 자료입니다.', avatar: 'data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2224%22 fill=%22%231A365D%22/%3E%3Ctext x=%2224%22 y=%2230%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22%3E1318%3C/text%3E%3C/svg%3E' }
+    : (MOCK_AUTHORS.find(a => a.id === prod.authorId) || MOCK_AUTHORS[0]);
   const reviews = MOCK_REVIEWS.filter(r => r.productId === prod.id);
   const discountRate = Math.round(((prod.originalPrice - prod.price) / prod.originalPrice) * 100);
 

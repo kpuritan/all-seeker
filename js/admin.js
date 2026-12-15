@@ -1,0 +1,351 @@
+/**
+ * 1318내신닷컴 - 관리자 페이지 (자료 등록 / 수정 / 삭제 / 공개 전환)
+ * 화면에서 메뉴만 숨기는 것이 아니라, DB의 보안 규칙(RLS)이 관리자만 쓰기를 허용합니다.
+ */
+const adminState = {
+  editingId: null,   // 수정 중인 자료 id (null이면 신규 등록)
+  showForm: false,
+  busy: false,
+  message: '',
+  messageType: 'info'
+};
+
+function esc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function isAdminUser() {
+  return !!(authState.user && authState.profile && authState.profile.role === 'admin');
+}
+
+function renderAdminPage() {
+  if (!authState.client) {
+    return adminNotice('로그인 서버가 연결되지 않았습니다.');
+  }
+  if (!authState.user) {
+    return adminNotice('관리자 로그인이 필요합니다. 오른쪽 위 로그인 버튼을 눌러주세요.');
+  }
+  if (!authState.profile) {
+    return adminNotice('회원 정보를 불러오는 중입니다...');
+  }
+  if (!isAdminUser()) {
+    return adminNotice('관리자만 접근할 수 있는 페이지입니다.');
+  }
+
+  const items = catalogState.dbProducts;
+  const editing = adminState.editingId
+    ? items.find(p => p.id === adminState.editingId)
+    : null;
+
+  return `
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-black text-slate-900">관리자 페이지</h1>
+          <p class="text-xs text-slate-500 mt-1">자료를 등록하면 사이트에 바로 반영됩니다. (현재 DB 등록 ${items.length}개)</p>
+        </div>
+        <button onclick="adminOpenForm(null)" class="px-4 py-2.5 bg-[#1A365D] text-white rounded-xl text-sm font-bold hover:bg-slate-800">+ 새 자료 등록</button>
+      </div>
+
+      ${catalogState.source === 'demo' ? `
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+          아직 DB에 공개된 자료가 없어서, 사이트 화면에는 <b>데모(가짜) 자료</b>가 보이고 있습니다.
+          첫 자료를 등록하고 공개하면 데모 자료는 사라지고 등록한 자료만 보입니다.
+        </div>` : ''}
+
+      ${adminState.message ? `
+        <div class="p-3 rounded-xl text-xs font-semibold ${adminState.messageType === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-teal-50 border border-teal-200 text-teal-800'}">${esc(adminState.message)}</div>` : ''}
+
+      ${adminState.showForm ? renderAdminForm(editing) : ''}
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-500 border-b border-slate-100">
+            <tr>
+              <th class="py-3 px-3">상태</th>
+              <th class="py-3 px-3">제목</th>
+              <th class="py-3 px-3">학년/과목</th>
+              <th class="py-3 px-3">형식</th>
+              <th class="py-3 px-3">가격</th>
+              <th class="py-3 px-3 text-center">관리</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-700">
+            ${items.length ? items.map(p => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-3">
+                  <button onclick="adminTogglePublish('${esc(p.id)}', ${!p.isPublished})" class="px-2 py-0.5 rounded text-[11px] font-bold ${p.isPublished ? 'bg-teal-100 text-teal-700' : 'bg-slate-200 text-slate-600'}">${p.isPublished ? '공개' : '비공개'}</button>
+                </td>
+                <td class="py-3 px-3 font-medium text-slate-900 max-w-xs truncate">${esc(p.title)}</td>
+                <td class="py-3 px-3">${esc(p.grade)} · ${esc(p.subject)}</td>
+                <td class="py-3 px-3">${esc(p.format)}</td>
+                <td class="py-3 px-3 font-bold">${p.price.toLocaleString()}원</td>
+                <td class="py-3 px-3 text-center whitespace-nowrap">
+                  <button onclick="adminOpenForm('${esc(p.id)}')" class="text-teal-600 font-semibold hover:underline mr-3">수정</button>
+                  <button onclick="adminDelete('${esc(p.id)}')" class="text-red-500 font-semibold hover:underline">삭제</button>
+                </td>
+              </tr>`).join('') : `
+              <tr><td colspan="6" class="py-10 text-center text-slate-400">등록된 자료가 없습니다. 오른쪽 위 [새 자료 등록]으로 시작하세요.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function adminNotice(text) {
+  return `
+    <div class="max-w-xl mx-auto px-4 py-20 text-center space-y-3">
+      <div class="text-lg font-bold text-slate-800">${esc(text)}</div>
+      <button onclick="navigateTo('home')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700">홈으로</button>
+    </div>`;
+}
+
+function renderAdminForm(p) {
+  const v = p || {
+    title: '', grade: '고1', subject: '영어', publisher: '', area: '기출문제',
+    price: 5900, originalPrice: '', format: 'PDF', pages: '', tags: [],
+    description: '', tableOfContents: [], samplePreview: [], thumbnail: '', isPopular: false, isRecommended: false
+  };
+  const s1 = v.samplePreview[0] || { title: '', text: '' };
+  const s2 = v.samplePreview[1] || { title: '', text: '' };
+  const input = 'w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500';
+  const label = 'block text-xs font-bold text-slate-700 mb-1';
+
+  return `
+    <form onsubmit="adminSaveProduct(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-extrabold text-slate-900">${p ? '자료 수정' : '새 자료 등록'}</h2>
+        <button type="button" onclick="adminCloseForm()" class="text-xs text-slate-500 hover:text-slate-800">닫기</button>
+      </div>
+
+      <div>
+        <label class="${label}">자료 제목 *</label>
+        <input id="af_title" required class="${input}" value="${esc(v.title)}" placeholder="예: [2026 고1 영어] 1학기 중간고사 변형 100제 (HWP)">
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div><label class="${label}">학년 *</label><input id="af_grade" required class="${input}" value="${esc(v.grade)}" placeholder="중1, 고1 ..."></div>
+        <div><label class="${label}">과목 *</label><input id="af_subject" required class="${input}" value="${esc(v.subject)}" placeholder="영어, 수학 ..."></div>
+        <div><label class="${label}">출판사</label><input id="af_publisher" class="${input}" value="${esc(v.publisher)}" placeholder="비상교육 ..."></div>
+        <div>
+          <label class="${label}">영역</label>
+          <select id="af_area" class="${input}">
+            ${['개념노트', '기출문제', '수행평가'].map(a => `<option ${v.area === a ? 'selected' : ''}>${a}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div><label class="${label}">판매가(원) *</label><input id="af_price" type="number" min="0" step="100" required class="${input}" value="${esc(v.price)}"></div>
+        <div><label class="${label}">정상가(원)</label><input id="af_original" type="number" min="0" step="100" class="${input}" value="${esc(v.originalPrice)}" placeholder="비우면 판매가와 동일"></div>
+        <div>
+          <label class="${label}">파일 형식</label>
+          <select id="af_format" class="${input}">
+            <option ${v.format === 'PDF' ? 'selected' : ''}>PDF</option>
+            <option ${v.format === 'HWP' ? 'selected' : ''}>HWP</option>
+          </select>
+        </div>
+        <div><label class="${label}">총 페이지</label><input id="af_pages" type="number" min="0" class="${input}" value="${esc(v.pages)}"></div>
+      </div>
+
+      <div>
+        <label class="${label}">태그 (쉼표로 구분)</label>
+        <input id="af_tags" class="${input}" value="${esc((v.tags || []).join(', '))}" placeholder="고1영어, 중간고사, 변형문제">
+      </div>
+
+      <div>
+        <label class="${label}">자료 소개</label>
+        <textarea id="af_desc" rows="3" class="${input}">${esc(v.description)}</textarea>
+      </div>
+
+      <div>
+        <label class="${label}">목차 (한 줄에 하나씩)</label>
+        <textarea id="af_toc" rows="4" class="${input}">${esc((v.tableOfContents || []).join('\n'))}</textarea>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div class="space-y-2">
+          <label class="${label}">미리보기 1페이지</label>
+          <input id="af_s1_title" class="${input}" value="${esc(s1.title)}" placeholder="제목">
+          <textarea id="af_s1_text" rows="3" class="${input}" placeholder="샘플 내용">${esc(s1.text)}</textarea>
+        </div>
+        <div class="space-y-2">
+          <label class="${label}">미리보기 2페이지</label>
+          <input id="af_s2_title" class="${input}" value="${esc(s2.title)}" placeholder="제목">
+          <textarea id="af_s2_text" rows="3" class="${input}" placeholder="샘플 내용">${esc(s2.text)}</textarea>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label class="${label}">표지 이미지 (공개되는 이미지)</label>
+          <input id="af_thumb" type="file" accept="image/*" class="${input} bg-slate-50">
+          ${v.thumbnail ? `<p class="text-[11px] text-slate-400 mt-1">현재 이미지가 있습니다. 새로 고르면 교체됩니다.</p>` : ''}
+        </div>
+        <div>
+          <label class="${label}">판매 파일 (PDF/HWP, 비공개 저장)</label>
+          <input id="af_file" type="file" accept=".pdf,.hwp,.hwpx" class="${input} bg-slate-50">
+          <p class="text-[11px] text-slate-400 mt-1">무료 플랜은 파일 1개 최대 50MB입니다. 구매자에게만 제공됩니다.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-5 text-xs text-slate-700">
+        <label class="flex items-center gap-1.5"><input id="af_popular" type="checkbox" ${v.isPopular ? 'checked' : ''}> 인기 자료로 표시</label>
+        <label class="flex items-center gap-1.5"><input id="af_recommended" type="checkbox" ${v.isRecommended ? 'checked' : ''}> 추천 자료로 표시</label>
+        <label class="flex items-center gap-1.5"><input id="af_published" type="checkbox" ${p ? (p.isPublished ? 'checked' : '') : 'checked'}> 바로 공개</label>
+      </div>
+
+      <div class="flex items-center gap-3 pt-2">
+        <button id="af_submit" type="submit" ${adminState.busy ? 'disabled' : ''} class="px-6 py-3 bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white rounded-xl text-sm font-extrabold">${adminState.busy ? '저장 중...' : '저장'}</button>
+        <button type="button" onclick="adminCloseForm()" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-bold text-slate-700">취소</button>
+      </div>
+    </form>`;
+}
+
+function adminSetMessage(text, type) {
+  adminState.message = text || '';
+  adminState.messageType = type || 'info';
+}
+
+function adminOpenForm(id) {
+  adminState.editingId = id;
+  adminState.showForm = true;
+  adminSetMessage('');
+  renderApp();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function adminCloseForm() {
+  adminState.showForm = false;
+  adminState.editingId = null;
+  renderApp();
+}
+
+function adminFileExt(name) {
+  const ext = (name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return ext || 'bin';
+}
+
+async function adminUpload(bucket, file, folder) {
+  const MAX = 50 * 1024 * 1024;
+  if (file.size > MAX) throw new Error('파일이 50MB를 넘습니다. (무료 플랜 한도)');
+  const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${adminFileExt(file.name)}`;
+  const { error } = await authState.client.storage.from(bucket).upload(path, file, {
+    upsert: false,
+    contentType: file.type || undefined
+  });
+  if (error) throw new Error('파일 업로드 실패: ' + error.message);
+  return path;
+}
+
+async function adminSaveProduct(e) {
+  e.preventDefault();
+  if (!isAdminUser() || adminState.busy) return;
+  const client = authState.client;
+  const $ = id => document.getElementById(id);
+
+  adminState.busy = true;
+  adminSetMessage('저장 중입니다...');
+  const btn = $('af_submit');
+  if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+
+  try {
+    const price = parseInt($('af_price').value, 10);
+    const originalRaw = $('af_original').value;
+    const samples = [];
+    [1, 2].forEach(n => {
+      const t = $(`af_s${n}_title`).value.trim();
+      const x = $(`af_s${n}_text`).value.trim();
+      if (t || x) samples.push({ page: n, title: t || `미리보기 ${n}페이지`, text: x });
+    });
+
+    const row = {
+      title: $('af_title').value.trim(),
+      grade: $('af_grade').value.trim(),
+      subject: $('af_subject').value.trim(),
+      publisher: $('af_publisher').value.trim(),
+      area: $('af_area').value,
+      price: price,
+      original_price: originalRaw ? parseInt(originalRaw, 10) : price,
+      format: $('af_format').value,
+      pages: parseInt($('af_pages').value || '0', 10),
+      tags: $('af_tags').value.split(',').map(s => s.trim()).filter(Boolean),
+      description: $('af_desc').value.trim(),
+      table_of_contents: $('af_toc').value.split('\n').map(s => s.trim()).filter(Boolean),
+      sample_preview: samples,
+      is_popular: $('af_popular').checked,
+      is_recommended: $('af_recommended').checked,
+      is_published: $('af_published').checked
+    };
+
+    const thumbFile = $('af_thumb').files[0];
+    if (thumbFile) {
+      const path = await adminUpload('previews', thumbFile, 'thumbs');
+      row.thumbnail = client.storage.from('previews').getPublicUrl(path).data.publicUrl;
+    }
+
+    let productId = adminState.editingId;
+    if (productId) {
+      const { error } = await client.from('products').update(row).eq('id', productId);
+      if (error) throw new Error('저장 실패: ' + error.message);
+    } else {
+      const { data, error } = await client.from('products').insert(row).select('id').single();
+      if (error) throw new Error('저장 실패: ' + error.message);
+      productId = data.id;
+    }
+
+    const file = $('af_file').files[0];
+    if (file) {
+      const { data: old } = await client.from('product_files').select('file_path').eq('product_id', productId).maybeSingle();
+      const filePath = await adminUpload('materials', file, productId);
+      const { error: fErr } = await client.from('product_files').upsert({
+        product_id: productId, file_path: filePath, file_name: file.name
+      });
+      if (fErr) throw new Error('파일 정보 저장 실패: ' + fErr.message);
+      if (old && old.file_path) await client.storage.from('materials').remove([old.file_path]);
+    }
+
+    adminState.showForm = false;
+    adminState.editingId = null;
+    adminSetMessage('저장되었습니다.', 'success');
+    await loadCatalog();
+  } catch (err) {
+    adminState.busy = false;
+    adminSetMessage(err.message || String(err), 'error');
+    renderApp();
+  } finally {
+    adminState.busy = false;
+  }
+}
+
+async function adminTogglePublish(id, publish) {
+  if (!isAdminUser()) return;
+  const { error } = await authState.client.from('products').update({ is_published: publish }).eq('id', id);
+  if (error) {
+    adminSetMessage('변경 실패: ' + error.message, 'error');
+    renderApp();
+    return;
+  }
+  adminSetMessage(publish ? '공개로 전환했습니다.' : '비공개로 전환했습니다.', 'success');
+  await loadCatalog();
+}
+
+async function adminDelete(id) {
+  if (!isAdminUser()) return;
+  if (!confirm('이 자료를 삭제할까요? 업로드한 판매 파일도 함께 삭제됩니다.')) return;
+  const client = authState.client;
+  const { data: f } = await client.from('product_files').select('file_path').eq('product_id', id).maybeSingle();
+  const { error } = await client.from('products').delete().eq('id', id);
+  if (error) {
+    adminSetMessage('삭제 실패: ' + error.message, 'error');
+    renderApp();
+    return;
+  }
+  if (f && f.file_path) await client.storage.from('materials').remove([f.file_path]);
+  adminSetMessage('삭제했습니다.', 'success');
+  await loadCatalog();
+}
