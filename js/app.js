@@ -971,7 +971,7 @@ function renderProductDetailPage() {
                 <!-- Document Header -->
                 <div>
                   <div class="flex justify-between items-center border-b pb-2 mb-4 text-[11px] text-slate-400 font-mono">
-                    <span>SOLVEDU STUDY PAPER • [${prod.grade}] ${prod.subject}</span>
+                    <span>1318내신닷컴 STUDY PAPER • [${prod.grade}] ${prod.subject}</span>
                     <span>PAGE 0${samplePageData.page} / 0${prod.samplePreview.length} (샘플본)</span>
                   </div>
 
@@ -987,7 +987,7 @@ function renderProductDetailPage() {
 
                 <!-- Document Footer in Preview -->
                 <div class="mt-8 pt-3 border-t border-slate-200 flex justify-between items-center text-[11px] text-slate-400">
-                  <span>저작권 등록: SolvEdu License Verified</span>
+                  <span>저작권 등록: 1318내신닷컴 License Verified</span>
                   <span class="text-red-500 font-semibold">※ 3페이지부터는 구매 후 전체 열람 및 다운로드가 가능합니다.</span>
                 </div>
 
@@ -1251,7 +1251,7 @@ function renderDetailTabContent(prod, reviews) {
             쏠북(Solvook) 모델 기반의 합법적 교육 저작권 이용 안내
           </h4>
           <p>
-            본 플랫폼 'SolvEdu'에 등록된 교육 콘텐츠는 교과서 출판사 및 원저작자와의 정식 디지털 라이선스 협약에 따라 판매됩니다.
+            본 플랫폼 '1318내신닷컴'에 등록된 교육 콘텐츠는 교과서 출판사 및 원저작자와의 정식 디지털 라이선스 협약에 따라 판매됩니다.
             구매자는 구매한 자료를 <strong>개인 학습용(학생)</strong> 또는 <strong>소속 학급/강좌의 수업 보충 지도용(교사/강사)</strong>으로 합법적으로 활용하실 수 있습니다.
           </p>
         </div>
