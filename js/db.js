@@ -100,6 +100,7 @@ async function loadCatalog() {
     catalogState.source = 'demo';
   } finally {
     setCatalogLoading(false);
+    if (typeof syncShopState === 'function') await syncShopState();
     if (typeof renderApp === 'function') renderApp();
   }
 }

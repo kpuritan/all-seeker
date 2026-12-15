@@ -25,7 +25,7 @@ const appState = {
 
   // Shopping Cart & Purchases
   cart: [],
-  purchasedProducts: ['prod_eng_1'], // 기본 구매 샘플 보관함용
+  purchasedProducts: [], // 로그인 후 DB(purchases)에서 불러옴
   
   // Carousel Banner Index
   currentBannerIndex: 0,
@@ -1894,6 +1894,7 @@ function deleteSellerItem(id) {
 // 5. 자료 보관함 화면 (Purchased Library)
 // ==========================================
 function renderLibraryPage() {
+  if (!authState.user) return renderLibraryLoginNotice();
   const purchased = MOCK_PRODUCTS.filter(p => appState.purchasedProducts.includes(p.id));
 
   return `
@@ -1950,8 +1951,7 @@ function renderLibraryPage() {
 }
 
 function downloadMaterialFile(id, format) {
-  const item = MOCK_PRODUCTS.find(p => p.id === id);
-  showToast(`[다운로드 완료] ${item?.title.substring(0, 20)}... (${format}) 파일이 다운로드되었습니다.`, 'success');
+  downloadPurchased(id);
 }
 
 // ==========================================
@@ -1981,6 +1981,7 @@ function buyNow(prodId) {
 }
 
 function updateCartBadge() {
+  if (typeof saveCartIds === 'function') saveCartIds();
   const badge = document.getElementById('cartCountBadge');
   const count = appState.cart.length;
   if (badge) {
@@ -2064,25 +2065,7 @@ function removeFromCart(id) {
 }
 
 function checkoutCart() {
-  if (appState.cart.length === 0) {
-    alert('장바구니가 비어 있습니다.');
-    return;
-  }
-
-  // 구매 완료 처리
-  appState.cart.forEach(item => {
-    if (!appState.purchasedProducts.includes(item.id)) {
-      appState.purchasedProducts.push(item.id);
-    }
-  });
-
-  const boughtCount = appState.cart.length;
-  appState.cart = [];
-  updateCartBadge();
-  toggleCartDrawer(false);
-
-  showToast(`결제가 성공적으로 완료되었습니다! (${boughtCount}건 구매 완료)`, 'success');
-  navigateTo('library');
+  startCheckout();
 }
 
 // ==========================================
