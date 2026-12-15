@@ -122,7 +122,7 @@
         </button>
 
         <!-- Auth Buttons -->
-        <div id="authLoggedIn" class="hidden items-center gap-2">
+        <div id="authLoggedIn" class="hidden items-center gap-2 shrink-0 whitespace-nowrap">
           <span id="authUserName" class="text-xs font-bold text-slate-700"></span>
           <button onclick="signOutUser()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">로그아웃</button>
         </div>
@@ -435,7 +435,7 @@
           <span class="flex-shrink mx-2 text-slate-400 text-[11px]">또는</span>
           <div class="flex-grow border-t border-slate-200"></div>
         </div>
-        <button onclick="signInWithKakao()" class="w-full py-2.5 bg-[#FEE500] text-slate-900 rounded-lg text-xs font-semibold hover:opacity-90">카카오로 시작하기</button>
+        <button disabled title="사업자 등록 후 제공 예정" class="w-full py-2.5 bg-slate-100 text-slate-400 rounded-lg text-xs font-semibold cursor-not-allowed">카카오로 시작하기 (준비 중)</button>
         <p class="text-center text-xs text-slate-500"><span id="authSwitchText"></span> <button onclick="switchAuthMode()" id="authSwitchBtn" class="text-teal-600 font-bold hover:underline"></button></p>
       </div>
     </div>

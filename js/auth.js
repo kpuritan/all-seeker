@@ -55,8 +55,9 @@ function renderAuthHeader() {
     inn.classList.remove('hidden');
     inn.classList.add('flex');
     const p = authState.profile;
-    const label = p && p.name ? p.name : (authState.user.email || '회원');
-    const roleLabel = p && p.role === 'teacher' ? ' 선생님' : '';
+    const meta = (authState.user.user_metadata || {});
+    const label = (p && p.name) || meta.name || authState.user.email || '회원';
+    const roleLabel = p && p.role === 'admin' ? ' (관리자)' : (p && p.role === 'teacher' ? ' 선생님' : '');
     if (name) name.textContent = label + roleLabel;
   } else {
     inn.classList.add('hidden');
