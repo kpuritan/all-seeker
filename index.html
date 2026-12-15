@@ -76,7 +76,7 @@
         <!-- Cash Promo Badge -->
         <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium cursor-pointer hover:bg-amber-100/80 transition" onclick="openCashModal()">
           <span class="text-sm">🪙</span>
-          <span><strong class="text-amber-800 font-bold">찾사 캐시</strong> 이용하면 모든 자료 20% 할인</span>
+          <span><strong class="text-amber-800 font-bold">1318 캐시</strong> 이용하면 모든 자료 20% 할인</span>
         </div>
       </div>
 
@@ -122,7 +122,11 @@
         </button>
 
         <!-- Auth Buttons -->
-        <div class="flex items-center gap-1.5">
+        <div id="authLoggedIn" class="hidden items-center gap-2">
+          <span id="authUserName" class="text-xs font-bold text-slate-700"></span>
+          <button onclick="signOutUser()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">로그아웃</button>
+        </div>
+        <div id="authLoggedOut" class="flex items-center gap-1.5">
           <button onclick="toggleAuthModal(true, 'login')" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition" id="authBtnTop">
             로그인
           </button>
@@ -236,7 +240,7 @@
 
           <!-- ChasaPass dropdown / modal button -->
           <button onclick="openChasaPassModal()" class="flex items-center gap-1 px-2.5 py-2 text-slate-800 hover:text-orange-600 font-bold transition shrink-0">
-            <span class="text-orange-600">찾사패스</span>
+            <span class="text-orange-600">1318패스</span>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
           </button>
 
@@ -375,7 +379,7 @@
             <span id="cartSubtotal">0원</span>
           </div>
           <div class="flex justify-between text-sm text-teal-600 font-medium">
-            <span>찾사패스 제휴 할인 혜택</span>
+            <span>1318패스 제휴 할인 혜택</span>
             <span id="cartDiscount">-0원</span>
           </div>
           <div class="border-t border-slate-200 pt-3 flex justify-between text-base font-extrabold text-slate-900">
@@ -397,58 +401,42 @@
   <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 hidden">
     <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl m-4 fade-in">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-        <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-lg bg-[#1A365D] text-white flex items-center justify-center">
-            <i data-lucide="layers" class="w-4 h-4 text-teal-300"></i>
-          </div>
-          <h3 class="font-bold text-slate-900">1318내신닷컴 간편 로그인</h3>
-        </div>
-        <button onclick="toggleAuthModal(false)" class="text-slate-400 hover:text-slate-700">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <h3 id="authTitle" class="font-bold text-slate-900">1318내신닷컴 로그인</h3>
+        <button onclick="toggleAuthModal(false)" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-
       <div class="mt-4 space-y-3">
-        <p class="text-xs text-slate-500">
-          교사와 학생을 위한 저작권 안심 교육자료 오픈마켓입니다.
-        </p>
-
+        <div id="authNotConfigured" class="hidden p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800">로그인 서버가 아직 연결되지 않았습니다. (js/config.js 설정 필요)</div>
+        <div id="authRegisterFields" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">이름</label>
+            <input type="text" id="authNameInput" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">회원 유형</label>
+            <div class="flex gap-2">
+              <button type="button" id="roleStudentBtn" onclick="setAuthRole('student')" class="flex-1 py-2 rounded-lg border text-xs font-bold">학생</button>
+              <button type="button" id="roleTeacherBtn" onclick="setAuthRole('teacher')" class="flex-1 py-2 rounded-lg border text-xs font-bold">선생님</button>
+            </div>
+          </div>
+        </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">이메일 계정</label>
-          <input type="email" id="authEmailInput" value="teacher_kim@allseeker.org" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">이메일</label>
+          <input type="email" id="authEmailInput" autocomplete="email" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
         </div>
-
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">비밀번호</label>
-          <input type="password" value="••••••••" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">비밀번호 (8자 이상)</label>
+          <input type="password" id="authPasswordInput" autocomplete="current-password" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
         </div>
-
-        <div class="flex items-center justify-between text-xs text-slate-500">
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" checked class="rounded text-teal-600 focus:ring-teal-500">
-            로그인 상태 유지
-          </label>
-          <a href="javascript:void(0)" class="text-teal-600 hover:underline">비밀번호 찾기</a>
-        </div>
-
-        <button onclick="simulateLogin()" class="w-full py-2.5 bg-[#1A365D] text-white font-semibold rounded-lg hover:bg-slate-800 transition text-sm">
-          로그인
-        </button>
-
-        <div class="relative flex py-2 items-center">
+        <div class="text-right text-xs"><a href="javascript:void(0)" onclick="resetPassword()" class="text-teal-600 hover:underline">비밀번호 찾기</a></div>
+        <p id="authMessage" class="text-xs"></p>
+        <button id="authSubmitBtn" onclick="submitAuth()" class="w-full py-2.5 bg-[#1A365D] text-white font-semibold rounded-lg hover:bg-slate-800 transition text-sm">로그인</button>
+        <div class="relative flex py-1 items-center">
           <div class="flex-grow border-t border-slate-200"></div>
-          <span class="flex-shrink mx-2 text-slate-400 text-[11px]">또는 간편 로그인</span>
+          <span class="flex-shrink mx-2 text-slate-400 text-[11px]">또는</span>
           <div class="flex-grow border-t border-slate-200"></div>
         </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="simulateLogin('카카오')" class="py-2 px-3 bg-[#FEE500] text-slate-900 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 hover:opacity-90">
-            카카오 1초 로그인
-          </button>
-          <button onclick="simulateLogin('네이버')" class="py-2 px-3 bg-[#03C75A] text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1 hover:opacity-90">
-            네이버 로그인
-          </button>
-        </div>
+        <button onclick="signInWithKakao()" class="w-full py-2.5 bg-[#FEE500] text-slate-900 rounded-lg text-xs font-semibold hover:opacity-90">카카오로 시작하기</button>
+        <p class="text-center text-xs text-slate-500"><span id="authSwitchText"></span> <button onclick="switchAuthMode()" id="authSwitchBtn" class="text-teal-600 font-bold hover:underline"></button></p>
       </div>
     </div>
   </div>
@@ -481,7 +469,7 @@
         <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
           <!-- Item 1 -->
           <div class="bg-white p-2 rounded-lg border border-slate-200 shadow-2xs flex flex-col justify-between">
-            <span class="font-bold text-slate-800 leading-tight">찾사패스 자료<br><strong class="text-blue-600">무료이용권</strong></span>
+            <span class="font-bold text-slate-800 leading-tight">1318패스 자료<br><strong class="text-blue-600">무료이용권</strong></span>
             <span class="mt-1 text-[9px] text-blue-600 font-semibold flex items-center justify-center gap-0.5">
               <i data-lucide="download" class="w-2.5 h-2.5"></i> 받기
             </span>
@@ -502,7 +490,7 @@
           </div>
           <!-- Item 4 -->
           <div class="bg-white p-2 rounded-lg border border-slate-200 shadow-2xs flex flex-col justify-between">
-            <span class="font-bold text-slate-800 leading-tight">찾사패스 첫구매<br><strong class="text-orange-500">60% 할인</strong></span>
+            <span class="font-bold text-slate-800 leading-tight">1318패스 첫구매<br><strong class="text-orange-500">60% 할인</strong></span>
             <span class="mt-1 text-[9px] text-blue-600 font-semibold flex items-center justify-center gap-0.5">
               <i data-lucide="download" class="w-2.5 h-2.5"></i> 받기
             </span>
@@ -539,7 +527,7 @@
   </div>
 
   <!-- ========================================================
-       CHASAPASS MODAL (찾사패스 상세 안내 & 구매 모달)
+       CHASAPASS MODAL (1318패스 상세 안내 & 구매 모달)
        ======================================================== -->
   <div id="chasaPassModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 hidden">
     <div class="bg-white rounded-2xl w-full max-w-lg p-6 shadow-2xl fade-in space-y-4">
@@ -547,7 +535,7 @@
         <div class="flex items-center gap-2">
           <span class="p-2 rounded-xl bg-orange-100 text-orange-600 font-black text-sm">PASS</span>
           <div>
-            <h3 class="font-bold text-slate-900 text-base">모든 과목을 찾는 사람들 '찾사패스'</h3>
+            <h3 class="font-bold text-slate-900 text-base">모든 과목을 찾는 사람들 '1318패스'</h3>
             <p class="text-xs text-slate-400">초·중·고 내신기출 10만 문항 및 HWP 무제한 다운로드</p>
           </div>
         </div>
@@ -586,14 +574,14 @@
   </div>
 
   <!-- ========================================================
-       CASH CHARGE MODAL (찾사 캐시 충전 모달)
+       CASH CHARGE MODAL (1318 캐시 충전 모달)
        ======================================================== -->
   <div id="cashModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 hidden">
     <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl fade-in space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2">
           <span class="text-xl">🪙</span>
-          <h3 class="font-bold text-slate-900 text-base">찾사 캐시 즉시 충전</h3>
+          <h3 class="font-bold text-slate-900 text-base">1318 캐시 즉시 충전</h3>
         </div>
         <button onclick="closeCashModal()" class="text-slate-400 hover:text-slate-700">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -650,7 +638,10 @@
   <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Application Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/config.js"></script>
   <script src="./js/data.js"></script>
   <script src="./js/app.js"></script>
+  <script src="./js/auth.js"></script>
 </body>
 </html>

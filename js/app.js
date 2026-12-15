@@ -263,7 +263,7 @@ function renderHomePage() {
               </div>
               <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
                 중·고등 내신자료 무제한<br>
-                <span class="text-orange-600">영어 찾사패스</span> 하나로 종결!
+                <span class="text-orange-600">영어 1318패스</span> 하나로 종결!
               </h2>
               <p class="text-xs sm:text-sm text-slate-600 font-medium">
                 비상·천재·YBM 교과서 본문 분석부터 9월 모평 변형 HWP까지 10만 문항 무제한 다운로드
@@ -286,7 +286,7 @@ function renderHomePage() {
                   <span class="text-xs bg-red-600 font-black px-2 py-0.5 rounded-full shadow">43% OFF</span>
                 </div>
                 <div>
-                  <div class="text-xl font-black tracking-tight leading-none mb-1">영어 찾사패스</div>
+                  <div class="text-xl font-black tracking-tight leading-none mb-1">영어 1318패스</div>
                   <div class="text-[9px] text-orange-100 flex gap-1">
                     <span>교과서</span> • <span>EBS</span> • <span>모의고사</span> • <span>참고서</span>
                   </div>
@@ -329,7 +329,7 @@ function renderHomePage() {
               🎟️
             </div>
           </div>
-          <span class="text-xs font-bold text-slate-800">영어 찾사패스</span>
+          <span class="text-xs font-bold text-slate-800">영어 1318패스</span>
           <span class="text-[10px] text-orange-600 font-semibold mt-0.5">전단원 무제한</span>
         </button>
 
@@ -2083,18 +2083,6 @@ function checkoutCart() {
 // ==========================================
 // 모달 & 토스트 유틸리티 (Modals & Toast)
 // ==========================================
-function toggleAuthModal(show) {
-  const modal = document.getElementById('authModal');
-  if (show) modal.classList.remove('hidden');
-  else modal.classList.add('hidden');
-}
-
-function simulateLogin(type = '이메일') {
-  toggleAuthModal(false);
-  document.getElementById('userLoginText').textContent = '김선생님 (내정보)';
-  showToast(`${type} 계정으로 로그인되었습니다.`, 'success');
-}
-
 function openFullPreviewModal(prodId) {
   const prod = MOCK_PRODUCTS.find(p => p.id === prodId);
   alert(`[전체화면 뷰어] "${prod.title}"\n워터마크가 적용된 고해상도 PDF 뷰어가 실행되었습니다.`);
@@ -2141,7 +2129,7 @@ function showToast(message, type = 'info') {
 }
 
 // ==========================================
-// 찾사패스, 캐시, 엑스퍼트, 웰컴 팝업 핸들러
+// 1318패스, 캐시, 엑스퍼트, 웰컴 팝업 핸들러
 // ==========================================
 function openChasaPassModal() {
   const modal = document.getElementById('chasaPassModal');
