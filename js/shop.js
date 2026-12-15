@@ -134,9 +134,22 @@ async function downloadPurchased(productId) {
     }
     const { data: signed, error: sErr } = await client.storage
       .from('materials')
-      .createSignedUrl(row.file_path, 60, { download: row.file_name || true });
+      .createSignedUrl(row.file_path, 60);
     if (sErr) throw new Error(sErr.message);
-    window.location.href = signed.signedUrl;
+
+    // 파일을 받은 뒤 원래 이름(한글 포함)으로 저장합니다.
+    const res = await fetch(signed.signedUrl);
+    if (!res.ok) throw new Error('파일 요청 실패 (' + res.status + ')');
+    const blob = await res.blob();
+    const fileName = row.file_name || ('material.' + (row.file_path.split('.').pop() || 'pdf'));
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
     showToast('다운로드를 시작합니다.', 'success');
   } catch (e) {
     console.error('다운로드 실패:', e.message || e);

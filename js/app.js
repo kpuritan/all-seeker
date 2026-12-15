@@ -1230,7 +1230,7 @@ function renderProductDetailPage() {
             <!-- Legal / Trust Notice -->
             <div class="flex items-center gap-2 text-[11px] text-slate-500 justify-center pt-1">
               <i data-lucide="shield-check" class="w-4 h-4 text-teal-600"></i>
-              쏠북 합법 저작권 라이선싱 보증 (출판사 정식 계약)
+              1318내신닷컴이 직접 제작·검수한 자료입니다
             </div>
 
           </div>
@@ -1392,7 +1392,7 @@ function renderDetailTabContent(prod, reviews) {
         <div class="p-5 rounded-2xl bg-teal-50 border border-teal-200 text-teal-950 space-y-2">
           <h4 class="font-extrabold text-teal-900 flex items-center gap-2 text-sm">
             <i data-lucide="shield-check" class="w-5 h-5 text-teal-600"></i>
-            쏠북(Solvook) 모델 기반의 합법적 교육 저작권 이용 안내
+            저작권 이용 안내
           </h4>
           <p>
             본 플랫폼 '1318내신닷컴'에 등록된 교육 콘텐츠는 교과서 출판사 및 원저작자와의 정식 디지털 라이선스 협약에 따라 판매됩니다.
@@ -1456,7 +1456,7 @@ function renderSellerDashboardPage() {
                 <span class="text-xl sm:text-2xl font-black">정원석T 창작자 스튜디오</span>
                 <span class="bg-teal-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">공인 저자</span>
               </div>
-              <p class="text-xs text-slate-300 mt-1">대치동 과학전문 연구팀 • 마이 쏠북 파트너</p>
+              <p class="text-xs text-slate-300 mt-1">대치동 과학전문 연구팀 • 1318내신닷컴 파트너</p>
             </div>
           </div>
 
@@ -1542,7 +1542,7 @@ function renderSellerDashboardTabContent() {
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="text-base font-bold text-slate-900">최근 6개월 판매 매출 추이 (원)</h3>
-              <p class="text-xs text-slate-400">쏠북 판매자 정산 시스템 실시간 연동</p>
+              <p class="text-xs text-slate-400">판매 정산 내역</p>
             </div>
             <span class="text-xs font-semibold text-teal-600 bg-teal-50 px-2.5 py-1 rounded-full">
               전월 대비 +18.4% 상승
