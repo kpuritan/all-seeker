@@ -1989,10 +1989,10 @@ function updateCartBadge() {
 function toggleCartDrawer(show) {
   const drawer = document.getElementById('cartDrawer');
   if (show) {
-    drawer.classList.remove('opacity-0', 'pointer-events-none');
+    drawer.classList.remove('opacity-0', 'pointer-events-none', 'invisible');
     renderCartDrawer();
   } else {
-    drawer.classList.add('opacity-0', 'pointer-events-none');
+    drawer.classList.add('opacity-0', 'pointer-events-none', 'invisible');
   }
 }
 
