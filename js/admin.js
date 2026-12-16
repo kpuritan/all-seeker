@@ -5,6 +5,7 @@
 const adminState = {
   editingId: null,   // 수정 중인 자료 id (null이면 신규 등록)
   showForm: false,
+  removeImages: {},  // 저장 때 지울 이미지 칸 (예: { af_thumb: true })
   busy: false,
   message: '',
   messageType: 'info'
@@ -214,6 +215,7 @@ function adminSetMessage(text, type) {
 function adminOpenForm(id) {
   adminState.editingId = id;
   adminState.showForm = true;
+  adminState.removeImages = {};
   adminSetMessage('');
   renderApp();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -222,6 +224,7 @@ function adminOpenForm(id) {
 function adminCloseForm() {
   adminState.showForm = false;
   adminState.editingId = null;
+  adminState.removeImages = {};
   renderApp();
 }
 
@@ -264,6 +267,7 @@ async function adminSaveProduct(e) {
       const t = $(`af_s${n}_title`).value.trim();
       const x = $(`af_s${n}_text`).value.trim();
       let img = (oldSamples[n - 1] && oldSamples[n - 1].image) || '';
+      if (adminState.removeImages[`af_s${n}_img`]) img = '';
       const imgFile = $(`af_s${n}_img`).files[0];
       if (imgFile) {
         const path = await adminUpload('previews', imgFile, 'samples');
@@ -299,6 +303,8 @@ async function adminSaveProduct(e) {
     if (thumbFile) {
       const path = await adminUpload('previews', thumbFile, 'thumbs');
       row.thumbnail = client.storage.from('previews').getPublicUrl(path).data.publicUrl;
+    } else if (adminState.removeImages['af_thumb']) {
+      row.thumbnail = null;
     }
 
     let productId = adminState.editingId;
@@ -374,6 +380,8 @@ function imageZone(inputId, title, hasCurrent) {
            class="border-2 border-dashed border-slate-300 hover:border-teal-500 focus:border-teal-600 focus:bg-teal-50/40 outline-none rounded-lg p-3 text-center text-xs text-slate-500 cursor-pointer transition">
         <div>이 칸을 클릭한 뒤 <b class="text-teal-700">Ctrl + V</b> 로 캡처 이미지를 붙여넣으세요</div>
         <div class="mt-1 text-[11px] text-slate-400">끌어다 놓거나 <button type="button" onclick="document.getElementById('${inputId}').click()" class="text-teal-600 underline">파일 선택</button>도 가능합니다</div>
+        <div class="mt-1"><button type="button" onclick="clearImage('${inputId}')" class="text-[11px] text-red-500 font-semibold underline">이미지 삭제</button></div>
+        <div id="${inputId}_note" class="mt-1 text-[11px] text-red-600 font-semibold hidden">저장하면 이미지가 삭제됩니다.</div>
         ${hasCurrent ? '<div class="mt-1 text-[11px] text-teal-700">현재 이미지가 있습니다. 새로 붙여넣으면 교체됩니다.</div>' : ''}
         <img id="${inputId}_preview" class="hidden mx-auto mt-2 max-h-40 rounded border border-slate-200" alt="">
       </div>
@@ -397,6 +405,9 @@ function showImagePreview(inputId) {
   const input = document.getElementById(inputId);
   const img = document.getElementById(inputId + '_preview');
   if (!input || !img || !input.files[0]) return;
+  delete adminState.removeImages[inputId];
+  const note = document.getElementById(inputId + '_note');
+  if (note) note.classList.add('hidden');
   const url = URL.createObjectURL(input.files[0]);
   img.src = url;
   img.classList.remove('hidden');
@@ -447,3 +458,15 @@ document.addEventListener('change', (e) => {
     showImagePreview(e.target.id);
   }
 });
+
+// 이미지 칸 비우기: 방금 붙여넣은 이미지는 취소하고, 이미 저장된 이미지는 '저장 시 삭제'로 표시합니다.
+function clearImage(inputId) {
+  const input = document.getElementById(inputId);
+  const img = document.getElementById(inputId + '_preview');
+  const note = document.getElementById(inputId + '_note');
+  if (input) input.value = '';
+  if (img) { img.src = ''; img.classList.add('hidden'); }
+  adminState.removeImages[inputId] = true;
+  if (note) note.classList.remove('hidden');
+  showToast('이미지를 뺐습니다. 저장하면 반영됩니다.', 'info');
+}
