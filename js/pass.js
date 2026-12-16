@@ -88,7 +88,7 @@ function renderPassPage() {
   return `
     <section class="bg-gradient-to-r from-[#1A365D] to-teal-700 text-white">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 text-center">
-        <p class="text-xs font-bold text-teal-200 mb-2">1318패스</p>
+        <p class="text-xs font-bold text-teal-200 mb-2">이용권</p>
         <h1 class="text-2xl sm:text-3xl font-black leading-snug">내신 준비, 한 번 결제로 끝내세요</h1>
         <p class="mt-2 text-sm text-teal-50">학년과 기간만 고르면 이용권이 준비됩니다. 필요한 만큼만 합리적으로 이용하세요.</p>
       </div>

@@ -275,10 +275,6 @@ function renderHomePage() {
               <span class="text-base">🍇</span>
               <span>9모 파이널 자료 20% 할인</span>
             </button>
-            <button onclick="navigateTo('seller-dashboard')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-white/70 text-left transition">
-              <span class="text-base">💎</span>
-              <span>시험지 제출하면 포인트 증정</span>
-            </button>
           </div>
 
           <!-- Banner Center/Right: ChasaPass Card Promo -->
@@ -289,7 +285,7 @@ function renderHomePage() {
               </div>
               <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
                 중·고등 내신자료 무제한<br>
-                <span class="text-orange-600">영어 1318패스</span> 하나로 종결!
+                <span class="text-orange-600">1318 이용권</span> 하나로 종결!
               </h2>
               <p class="text-xs sm:text-sm text-slate-600 font-medium">
                 비상·천재·YBM 교과서 본문 분석부터 9월 모평 변형 HWP까지 10만 문항 무제한 다운로드
@@ -312,7 +308,7 @@ function renderHomePage() {
                   <span class="text-xs bg-red-600 font-black px-2 py-0.5 rounded-full shadow">43% OFF</span>
                 </div>
                 <div>
-                  <div class="text-xl font-black tracking-tight leading-none mb-1">영어 1318패스</div>
+                  <div class="text-xl font-black tracking-tight leading-none mb-1">전과목 이용권</div>
                   <div class="text-[9px] text-orange-100 flex gap-1">
                     <span>교과서</span> • <span>EBS</span> • <span>모의고사</span> • <span>참고서</span>
                   </div>
@@ -334,7 +330,7 @@ function renderHomePage() {
 
     <!-- QUICK MENU ICON GRID (Matching Reference Screenshot) -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4 text-center">
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-4 text-center">
         <!-- 1. Brand Ranking -->
         <button onclick="navigateTo('market')" class="bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-teal-400 hover:shadow-sm transition flex flex-col items-center group">
           <div class="relative mb-2">
@@ -355,21 +351,11 @@ function renderHomePage() {
               🎟️
             </div>
           </div>
-          <span class="text-xs font-bold text-slate-800">영어 1318패스</span>
-          <span class="text-[10px] text-orange-600 font-semibold mt-0.5">전단원 무제한</span>
+          <span class="text-xs font-bold text-slate-800">이용권 구매</span>
+          <span class="text-[10px] text-orange-600 font-semibold mt-0.5">학년·기간 선택</span>
         </button>
 
-        <!-- 3. Expert -->
-        <button onclick="openExpertModal()" class="bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:shadow-sm transition flex flex-col items-center group">
-          <div class="relative mb-2">
-            <span class="absolute -top-1 -right-2 bg-indigo-600 text-white text-[9px] font-black px-1 rounded-full">1개월 출시</span>
-            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl group-hover:scale-110 transition">
-              💻
-            </div>
-          </div>
-          <span class="text-xs font-bold text-slate-800">영어 엑스퍼트</span>
-          <span class="text-[10px] text-indigo-600 font-semibold mt-0.5">1:1 킬러 자료실</span>
-        </button>
+        
 
         <!-- 4. Textbook / Workbook -->
         <button onclick="selectSubjectTab('국어')" class="bg-white p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:shadow-sm transition flex flex-col items-center group">
@@ -464,31 +450,6 @@ function renderHomePage() {
       <!-- Top 5 Cards Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
         ${top5Items.map((item, idx) => renderTopProductCard(item, idx + 1)).join('')}
-      </div>
-    </section>
-
-    <!-- SECTION: REAL-TIME BEST AUTHORS (저자 프로필 슬라이더) -->
-    <section class="bg-slate-100/70 border-y border-slate-200/80 py-14">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-end justify-between mb-8">
-          <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-teal-600 mb-1">
-              <i data-lucide="award" class="w-4 h-4 text-amber-500"></i> PRO CREATORS
-            </div>
-            <h2 class="text-2xl font-black text-slate-900 tracking-tight">
-              실시간 베스트 저자
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">수만 명의 교사와 학생에게 검증받은 믿을 수 있는 창작자들</p>
-          </div>
-          <button onclick="navigateTo('seller-dashboard')" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-teal-400 text-xs font-semibold text-slate-700 hover:text-teal-600 transition shadow-sm">
-            저자 신청 가이드
-          </button>
-        </div>
-
-        <!-- Authors Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          ${MOCK_AUTHORS.map(author => renderAuthorCard(author)).join('')}
-        </div>
       </div>
     </section>
 
@@ -2174,16 +2135,6 @@ function closeCashModal() {
 function chargeCash(amount, bonus) {
   closeCashModal();
   showToast('캐시 충전은 정식 오픈 후 제공됩니다.', 'info');
-}
-
-function openExpertModal() {
-  const modal = document.getElementById('expertModal');
-  if (modal) modal.classList.remove('hidden');
-}
-
-function closeExpertModal() {
-  const modal = document.getElementById('expertModal');
-  if (modal) modal.classList.add('hidden');
 }
 
 function closeBenefitModal(dontShowToday) {
