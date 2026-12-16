@@ -176,6 +176,8 @@ function mkSetGrade(key, value) {
   if (key === 'gSem') m.gUnit = '';
   renderApp();
 }
+
+function mkResetNaesin() {
   const m = mkState();
   m.nGrade = ''; m.nPub = ''; m.nRegion = ''; m.nSchool = '';
   renderApp();
