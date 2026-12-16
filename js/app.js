@@ -9,13 +9,13 @@ const appState = {
   currentPage: 'home', // 'home' | 'market' | 'product-detail' | 'seller-dashboard' | 'library'
   userMode: 'teacher', // 'teacher' | 'student'
   selectedProductId: 'prod_eng_1',
-  selectedSubjectTab: '영어', // '영어' | '국어' | '수학' | '과학' | '사회'
+  selectedSubjectTab: '국어', // '영어' | '국어' | '수학' | '과학' | '사회'
   detailActiveTab: 'intro', // 'intro' | 'reviews' | 'copyright'
   previewCurrentPage: 1,
   
   // Market filters
   filters: {
-    subjects: ['영어'], // ['영어', '국어', '수학', '과학', '사회']
+    subjects: ['국어'], // ['국어', '영어', '수학', '과학', '사회']
     grades: [],         // ['중등', '고1', '고등', '수능']
     areas: [],          // ['개념노트', '기출문제', '수행평가']
     publishers: [],     // ['비상교육', '천재교육', '미래엔', '동아출판', 'EBS']
@@ -143,31 +143,30 @@ function switchUserMode(mode) {
 // ==========================================
 // 상단 과목 탭 선택 & 카테고리 필터링
 // ==========================================
+function syncSubjectTabs(subject) {
+  ['국어', '영어', '수학', '과학', '사회'].forEach(s => {
+    const tabBtn = document.getElementById(`tab_sub_${s}`);
+    if (!tabBtn) return;
+    tabBtn.className = s === subject
+      ? 'subject-tab-btn px-3 py-2 font-bold text-slate-900 border-b-2 border-slate-900 transition shrink-0'
+      : 'subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0';
+  });
+  const searchSelect = document.getElementById('searchSubjectSelect');
+  if (searchSelect) searchSelect.value = subject || '';
+}
+
 function selectSubjectTab(subject) {
   appState.selectedSubjectTab = subject;
-  
-  // 탭 UI 하이라이트 변경
-  const subjects = ['영어', '국어', '수학', '과학', '사회'];
-  subjects.forEach(s => {
-    const tabBtn = document.getElementById(`tab_sub_${s}`);
-    if (tabBtn) {
-      if (s === subject) {
-        tabBtn.className = 'subject-tab-btn px-3 py-2 font-bold text-slate-900 border-b-2 border-slate-900 transition shrink-0';
-      } else {
-        tabBtn.className = 'subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0';
-      }
-    }
-  });
-
-  // 검색창 셀렉트 동기화
-  const searchSelect = document.getElementById('searchSubjectSelect');
-  if (searchSelect) searchSelect.value = subject;
-
-  // 마켓 필터에 적용
+  syncSubjectTabs(subject);
   appState.filters.subjects = [subject];
   appState.filters.search = '';
+  if (typeof ensureMarketFilters === 'function') {
+    const f = ensureMarketFilters();
+    mfClearTrackSilently(f);
+    const cfg = marketCfg(subject);
+    if (cfg) f.grades = f.grades.filter(g => cfg.grades.includes(g));
+  }
   navigateTo('market');
-  showToast(`'${subject}' 과목 자료 목록입니다.`, 'info');
 }
 
 function applySubjectFilter(subject, grade) {
@@ -512,8 +511,8 @@ function renderTopProductCard(item, rank) {
           <!-- Tags / Publisher -->
           <div class="flex items-center gap-1.5 text-[11px] text-slate-500 mb-1.5">
             <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${item.grade}</span>
-            <span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-semibold">${item.area}</span>
-            <span class="text-slate-400">• ${item.publisher}</span>
+            ${item.category === 'EBS' ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">EBS ${item.ebsBook || ''}</span>` : item.category === '내신기출' ? `<span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-semibold">내신 기출</span>` : ''}
+            ${item.school ? `<span class="text-slate-400 truncate">• ${item.school}</span>` : item.publisher ? `<span class="text-slate-400">• ${item.publisher}</span>` : ''}
           </div>
 
           <!-- Title -->
@@ -696,25 +695,7 @@ function renderMarketPage() {
   // 필터링 적용 로직
   let filtered = [...MOCK_PRODUCTS];
 
-  // 0) 과목 필터
-  if (appState.filters.subjects && appState.filters.subjects.length > 0) {
-    filtered = filtered.filter(p => appState.filters.subjects.includes(p.subject));
-  }
-
-  // 1) 학년 필터
-  if (appState.filters.grades.length > 0) {
-    filtered = filtered.filter(p => appState.filters.grades.includes(p.grade));
-  }
-
-  // 2) 영역 필터
-  if (appState.filters.areas.length > 0) {
-    filtered = filtered.filter(p => appState.filters.areas.includes(p.area));
-  }
-
-  // 3) 출판사 필터
-  if (appState.filters.publishers.length > 0) {
-    filtered = filtered.filter(p => appState.filters.publishers.includes(p.publisher));
-  }
+  filtered = marketApplyFilters(filtered);
 
   // 4) 검색어 필터
   if (appState.filters.search.trim()) {
@@ -751,9 +732,9 @@ function renderMarketPage() {
         </div>
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">전체 교육자료 마켓</h1>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">1318 통합자료 마켓</h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-              선생님과 학생을 위한 실시간 검증 교재 (총 <span class="font-bold text-teal-600">${filtered.length}</span>개 자료)
+              학년·내신 기출·EBS 자료를 한곳에서 (총 <span class="font-bold text-teal-600">${filtered.length}</span>개 자료)
             </p>
           </div>
 
@@ -795,89 +776,7 @@ function renderMarketPage() {
               </button>
             </div>
 
-            <!-- 0. 과목 선택 필터 -->
-            <div>
-              <label class="block text-xs font-bold text-slate-800 mb-2">과목 선택</label>
-              <div class="grid grid-cols-2 gap-1.5 text-xs text-slate-700">
-                ${['영어', '국어', '수학', '과학', '사회'].map(s => `
-                  <label class="flex items-center gap-2 p-1.5 rounded-lg border cursor-pointer transition ${appState.filters.subjects.includes(s) ? 'bg-slate-900 text-white border-slate-900 font-bold' : 'border-slate-200 hover:bg-slate-50'}">
-                    <input 
-                      type="checkbox" 
-                      value="${s}" 
-                      ${appState.filters.subjects.includes(s) ? 'checked' : ''} 
-                      onchange="toggleFilter('subjects', '${s}')"
-                      class="hidden"
-                    >
-                    <span>${s}</span>
-                  </label>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- 1. 학년별 필터 -->
-            <div class="pt-3 border-t border-slate-100">
-              <label class="block text-xs font-bold text-slate-800 mb-2">과정/학년</label>
-              <div class="space-y-1.5 text-xs text-slate-700">
-                ${['중등', '중1', '중2', '중3', '고1', '고등', '수능'].map(g => `
-                  <label class="flex items-center gap-2 cursor-pointer hover:text-teal-600">
-                    <input 
-                      type="checkbox" 
-                      value="${g}" 
-                      ${appState.filters.grades.includes(g) ? 'checked' : ''} 
-                      onchange="toggleFilter('grades', '${g}')"
-                      class="rounded text-teal-600 focus:ring-teal-500"
-                    >
-                    <span>${g === '고등' ? '고등 전학년' : g === '수능' ? '수능형 변형' : g}</span>
-                  </label>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- 2. 영역별 필터 -->
-            <div class="pt-4 border-t border-slate-100">
-              <label class="block text-xs font-bold text-slate-800 mb-2.5">자료 영역</label>
-              <div class="space-y-1.5 text-xs text-slate-700">
-                ${['개념노트', '기출문제', '수행평가'].map(a => `
-                  <label class="flex items-center gap-2 cursor-pointer hover:text-teal-600">
-                    <input 
-                      type="checkbox" 
-                      value="${a}" 
-                      ${appState.filters.areas.includes(a) ? 'checked' : ''} 
-                      onchange="toggleFilter('areas', '${a}')"
-                      class="rounded text-teal-600 focus:ring-teal-500"
-                    >
-                    <span>${a}</span>
-                  </label>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- 3. 출판사별 필터 -->
-            <div class="pt-4 border-t border-slate-100">
-              <label class="block text-xs font-bold text-slate-800 mb-2.5">출판사</label>
-              <div class="space-y-1.5 text-xs text-slate-700">
-                ${['비상교육', '천재교육', '미래엔', '동아출판', 'EBS'].map(pub => `
-                  <label class="flex items-center gap-2 cursor-pointer hover:text-teal-600">
-                    <input 
-                      type="checkbox" 
-                      value="${pub}" 
-                      ${appState.filters.publishers.includes(pub) ? 'checked' : ''} 
-                      onchange="toggleFilter('publishers', '${pub}')"
-                      class="rounded text-teal-600 focus:ring-teal-500"
-                    >
-                    <span>${pub}</span>
-                  </label>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- Information Banner in Filter -->
-            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 text-[11px] text-slate-500">
-              <div class="font-bold text-slate-700 mb-1 flex items-center gap-1">
-                <i data-lucide="info" class="w-3.5 h-3.5 text-teal-600"></i> 저작권 안심 보증
-              </div>
-              모든 과목을 찾는 사람들의 모든 자료는 교과서 출판사 제휴 협약 및 원저작자의 정식 등록 승인을 거쳐 제공됩니다.
-            </div>
+            ${renderMarketSidebar()}
 
           </div>
         </div>
@@ -960,8 +859,8 @@ function renderMarketProductCard(item) {
         <div>
           <div class="flex items-center gap-1.5 text-[11px] text-slate-500 mb-1.5">
             <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${item.grade}</span>
-            <span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-semibold">${item.area}</span>
-            <span class="text-slate-400">• ${item.publisher}</span>
+            ${item.category === 'EBS' ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">EBS ${item.ebsBook || ''}</span>` : item.category === '내신기출' ? `<span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-semibold">내신 기출</span>` : ''}
+            ${item.school ? `<span class="text-slate-400 truncate">• ${item.school}</span>` : item.publisher ? `<span class="text-slate-400">• ${item.publisher}</span>` : ''}
           </div>
 
           <h3 onclick="navigateTo('product-detail', '${item.id}')" class="font-bold text-slate-900 text-sm line-clamp-2 leading-snug group-hover:text-teal-600 transition cursor-pointer">
@@ -1024,11 +923,7 @@ function clearSearchFilter() {
 }
 
 function resetAllFilters() {
-  appState.filters.grades = [];
-  appState.filters.areas = [];
-  appState.filters.publishers = [];
-  appState.filters.search = '';
-  appState.filters.sort = 'popular';
+  mfResetAll();
   renderApp();
 }
 

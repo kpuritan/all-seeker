@@ -88,8 +88,8 @@
             <!-- Subject Select -->
             <select id="searchSubjectSelect" onchange="onSearchSubjectChange(this.value)" class="bg-transparent pl-3 pr-1 py-1.5 text-xs font-bold text-slate-700 outline-none border-r border-slate-200 cursor-pointer">
               <option value="">전체 과목</option>
-              <option value="영어">영어</option>
               <option value="국어">국어</option>
+              <option value="영어">영어</option>
               <option value="수학">수학</option>
               <option value="과학">과학</option>
               <option value="사회">사회</option>
@@ -220,11 +220,11 @@
           </div>
 
           <!-- Subject Tabs (Horizontal Array exactly as image: 영어, 국어, 수학, 과학, 사회) -->
-          <button onclick="selectSubjectTab('영어')" id="tab_sub_영어" class="subject-tab-btn px-3 py-2 font-bold text-slate-900 border-b-2 border-slate-900 transition shrink-0">
-            영어
-          </button>
-          <button onclick="selectSubjectTab('국어')" id="tab_sub_국어" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
+          <button onclick="selectSubjectTab('국어')" id="tab_sub_국어" class="subject-tab-btn px-3 py-2 font-bold text-slate-900 border-b-2 border-slate-900 transition shrink-0">
             국어
+          </button>
+          <button onclick="selectSubjectTab('영어')" id="tab_sub_영어" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
+            영어
           </button>
           <button onclick="selectSubjectTab('수학')" id="tab_sub_수학" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
             수학
@@ -252,6 +252,11 @@
           <button onclick="openCashModal()" class="flex items-center gap-1 hover:text-amber-700 transition font-semibold">
             <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-500"></i>
             <span>캐시 충전</span>
+          </button>
+          <button onclick="openPassTeacher()" class="ml-1 flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-extrabold shadow-md shadow-red-600/20 transition">
+            <i data-lucide="ticket" class="w-4 h-4"></i>
+            <span>1318 패스</span>
+            <span class="text-[11px] font-semibold text-red-100">(전 자료 이용가능)</span>
           </button>
         </div>
 
@@ -548,6 +553,7 @@
   <script src="./js/config.js"></script>
   <script src="./js/data.js"></script>
   <script src="./js/app.js"></script>
+  <script src="./js/market.js"></script>
   <script src="./js/db.js"></script>
   <script src="./js/admin.js"></script>
   <script src="./js/shop.js"></script>

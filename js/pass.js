@@ -220,3 +220,9 @@ function payPass() {
   }
   alert('이용권 결제 기능을 준비 중입니다.\n정식 오픈 후 이용해주세요.');
 }
+
+// 상단 '1318 패스 (전 자료 이용가능)' 버튼
+function openPassTeacher() {
+  passState.tab = 'teacher';
+  navigateTo('pass');
+}

@@ -107,7 +107,8 @@ function adminNotice(text) {
 
 function renderAdminForm(p) {
   const v = p || {
-    title: '', grade: '고1', subject: '영어', publisher: '', area: '기출문제',
+    title: '', grade: '고1', subject: '국어', publisher: '', area: '',
+    category: '', region: '', school: '', ebsBook: '', ebsPart: '',
     price: 5900, originalPrice: '', format: 'PDF', pages: '', tags: [],
     description: '', tableOfContents: [], samplePreview: [], thumbnail: '', isPopular: false, isRecommended: false
   };
@@ -128,14 +129,63 @@ function renderAdminForm(p) {
         <input id="af_title" required class="${input}" value="${esc(v.title)}" placeholder="예: [2026 고1 영어] 1학기 중간고사 변형 100제 (HWP)">
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div><label class="${label}">학년 *</label><input id="af_grade" required class="${input}" value="${esc(v.grade)}" placeholder="중1, 고1 ..."></div>
-        <div><label class="${label}">과목 *</label><input id="af_subject" required class="${input}" value="${esc(v.subject)}" placeholder="영어, 수학 ..."></div>
-        <div><label class="${label}">출판사</label><input id="af_publisher" class="${input}" value="${esc(v.publisher)}" placeholder="비상교육 ..."></div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="${label}">과목 *</label>
+          <select id="af_subject" class="${input}" onchange="adminSubjectChanged(this.value)">
+            ${MARKET_SUBJECTS.map(x => `<option ${v.subject === x ? 'selected' : ''}>${x}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="${label}">학년 *</label>
+          <select id="af_grade" class="${input}">
+            ${MARKET_GRADES.map(x => `<option ${v.grade === x ? 'selected' : ''}>${x}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="${label}">자료 구분</label>
+          <select id="af_category" class="${input}" onchange="adminToggleCategory(this.value)">
+            <option value="" ${!v.category ? 'selected' : ''}>일반 자료</option>
+            <option value="내신기출" ${v.category === '내신기출' ? 'selected' : ''}>학교 내신 기출자료</option>
+            <option value="EBS" ${v.category === 'EBS' ? 'selected' : ''}>EBS 자료</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="af_naesin_box" class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 ${v.category === '내신기출' ? '' : 'hidden'}">
+        <div>
+          <label class="${label}">교과서 출판사</label>
+          <select id="af_publisher" class="${input}">
+            <option value="">선택 안 함</option>
+            ${((marketCfg(v.subject) || {}).naesin || { publishers: [] }).publishers.map(x => `<option ${v.publisher === x ? 'selected' : ''}>${x}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="${label}">지역</label>
+          <select id="af_region" class="${input}">
+            <option value="">선택 안 함</option>
+            ${REGIONS.map(x => `<option ${v.region === x ? 'selected' : ''}>${x}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="${label}">학교</label>
+          <input id="af_school" class="${input}" value="${esc(v.school)}" placeholder="예: 목동고등학교">
+        </div>
+      </div>
+
+      <div id="af_ebs_box" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 ${v.category === 'EBS' ? '' : 'hidden'}">
+        <div>
+          <label class="${label}">EBS 교재 (고3)</label>
+          <select id="af_ebs_book" class="${input}">
+            <option value="">선택 안 함</option>
+            ${((marketCfg(v.subject) || {}).ebs || { books: [] }).books.map(x => `<option ${v.ebsBook === x ? 'selected' : ''}>${x}</option>`).join('')}
+          </select>
+        </div>
         <div>
           <label class="${label}">영역</label>
-          <select id="af_area" class="${input}">
-            ${['개념노트', '기출문제', '수행평가'].map(a => `<option ${v.area === a ? 'selected' : ''}>${a}</option>`).join('')}
+          <select id="af_ebs_part" class="${input}">
+            <option value="">선택 안 함</option>
+            ${((marketCfg(v.subject) || {}).ebs || { parts: [] }).parts.map(x => `<option ${v.ebsPart === x ? 'selected' : ''}>${x}</option>`).join('')}
           </select>
         </div>
       </div>
@@ -282,10 +332,14 @@ async function adminSaveProduct(e) {
 
     const row = {
       title: $('af_title').value.trim(),
-      grade: $('af_grade').value.trim(),
-      subject: $('af_subject').value.trim(),
-      publisher: $('af_publisher').value.trim(),
-      area: $('af_area').value,
+      grade: $('af_grade').value,
+      subject: $('af_subject').value,
+      category: $('af_category').value || null,
+      publisher: $('af_category').value === '내신기출' ? $('af_publisher').value : '',
+      region: $('af_category').value === '내신기출' ? ($('af_region').value || null) : null,
+      school: $('af_category').value === '내신기출' ? ($('af_school').value.trim() || null) : null,
+      ebs_book: $('af_category').value === 'EBS' ? ($('af_ebs_book').value || null) : null,
+      ebs_part: $('af_category').value === 'EBS' ? ($('af_ebs_part').value || null) : null,
       price: price,
       original_price: originalRaw ? parseInt(originalRaw, 10) : price,
       format: $('af_format').value,
@@ -469,4 +523,25 @@ function clearImage(inputId) {
   adminState.removeImages[inputId] = true;
   if (note) note.classList.remove('hidden');
   showToast('이미지를 뺐습니다. 저장하면 반영됩니다.', 'info');
+}
+
+// 자료 구분에 따라 입력칸 보이기
+function adminToggleCategory(v) {
+  const n = document.getElementById('af_naesin_box');
+  const e = document.getElementById('af_ebs_box');
+  if (n) n.classList.toggle('hidden', v !== '내신기출');
+  if (e) e.classList.toggle('hidden', v !== 'EBS');
+}
+
+// 과목을 바꾸면 그 과목의 출판사·EBS 목록으로 다시 채움
+function adminSubjectChanged(subject) {
+  const cfg = marketCfg(subject) || {};
+  const fill = (id, list) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '<option value="">선택 안 함</option>' + (list || []).map(x => `<option>${esc(x)}</option>`).join('');
+  };
+  fill('af_publisher', cfg.naesin ? cfg.naesin.publishers : []);
+  fill('af_ebs_book', cfg.ebs ? cfg.ebs.books : []);
+  fill('af_ebs_part', cfg.ebs ? cfg.ebs.parts : []);
 }
