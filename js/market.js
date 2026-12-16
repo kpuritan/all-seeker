@@ -218,6 +218,19 @@ function mkSetGrade(key, value) {
   if (m[key] === value) return;
   m[key] = value;
   if (key === 'gSem') m.gUnit = '';
+  if (key === 'gPub' && !value) { m.gSem = ''; m.gUnit = ''; }
+  renderApp();
+}
+
+function mkSelectGradeUnit(sem, unit) {
+  const m = mkState();
+  if (m.gSem === sem && m.gUnit === unit) {
+    m.gSem = '';
+    m.gUnit = '';
+  } else {
+    m.gSem = sem;
+    m.gUnit = unit;
+  }
   renderApp();
 }
 
@@ -475,44 +488,44 @@ function renderMarketPage() {
       const pubs = (GRADE_TEXTBOOK_PUBLISHERS[subject] && GRADE_TEXTBOOK_PUBLISHERS[subject][m.grade]) || [];
       const semMap = GRADE_SEMESTER_UNITS[subject];
       const semUnits = semMap ? (semMap[m.grade] || semMap) : null;
-      const units = (semUnits && m.gSem && Array.isArray(semUnits[m.gSem])) ? semUnits[m.gSem] : [];
-      const sel = 'w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500';
-      const lab = 'block text-[11px] font-bold text-slate-500 mb-1.5';
-      const gradeFilterBox = (pubs.length || semUnits) ? `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-5">
+      const gNum = m.grade.replace(/[^0-9]/g, '') || '1';
+
+      const pubGrid = pubs.length ? `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-4">
           <div class="flex items-center justify-between mb-3">
-            <span class="text-sm font-extrabold text-slate-900">교과서 · 학기 · 단원 선택</span>
-            ${(m.gPub || m.gSem || m.gUnit) ? `<button onclick="mkResetGradeFilter()" class="text-xs text-slate-400 hover:text-slate-700">필터 초기화</button>` : ''}
+            <span class="text-sm font-extrabold text-slate-900">① 교과서 출판사 선택</span>
+            ${m.gPub ? `<button onclick="mkResetGradeFilter()" class="text-xs text-slate-400 hover:text-slate-700">선택 해제</button>` : ''}
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label class="${lab}">① 교과서 출판사</label>
-              <select class="${sel}" onchange="mkSetGrade('gPub', this.value)">
-                <option value="">전체 출판사</option>
-                ${pubs.map(p => `<option ${m.gPub === p ? 'selected' : ''}>${p}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label class="${lab}">② 학기</label>
-              <select class="${sel}" onchange="mkSetGrade('gSem', this.value)">
-                <option value="">전체 학기</option>
-                <option value="1학기" ${m.gSem === '1학기' ? 'selected' : ''}>1학기</option>
-                <option value="2학기" ${m.gSem === '2학기' ? 'selected' : ''}>2학기</option>
-              </select>
-            </div>
-            <div>
-              <label class="${lab}">③ 단원</label>
-              <select class="${sel}" onchange="mkSetGrade('gUnit', this.value)" ${!m.gSem ? 'disabled' : ''}>
-                <option value="">${m.gSem ? '전체 단원' : '학기를 먼저 선택하세요'}</option>
-                ${units.map(u => `<option ${m.gUnit === u ? 'selected' : ''}>${u}</option>`).join('')}
-              </select>
-            </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+            ${pubs.map(p => {
+              const active = m.gPub === p;
+              return `<button type="button" onclick="mkSetGrade('gPub', '${active ? '' : p}')" class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold text-center transition ${active ? 'bg-[#1A365D] border-[#1A365D] text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1A365D] hover:bg-white'}">${p}</button>`;
+            }).join('')}
           </div>
         </div>` : '';
+
+      const unitGrid = (m.gPub && semUnits) ? `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm font-extrabold text-slate-900">② ${m.gPub} · 1학기 / 2학기 단원 선택</span>
+            ${(m.gSem || m.gUnit) ? `<button onclick="mkSetGrade('gSem', ''); mkSetGrade('gUnit', '')" class="text-xs text-slate-400 hover:text-slate-700">전체 단원</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${['1학기', '2학기'].flatMap((sem, sIdx) => {
+              const semCode = `${gNum}-${sIdx + 1}`;
+              return (semUnits[sem] || []).map(u => {
+                const active = m.gSem === sem && m.gUnit === u;
+                return `<button type="button" onclick="mkSelectGradeUnit('${sem}', '${u.replace(/'/g, "\\'")}')" class="px-3.5 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition ${active ? 'bg-teal-600 border-teal-600 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-teal-500 hover:bg-white'}"><span class="font-extrabold mr-1.5 ${active ? 'text-teal-100' : 'text-teal-700'}">${semCode}</span>${u}</button>`;
+              });
+            }).join('')}
+          </div>
+        </div>` : '';
+
       main = `
         ${mkCrumbs(crumbs.concat([{ label: m.grade }]))}
-        ${mkTitle(`${subject} · ${m.grade}`, `${m.grade} 자료를 모두 보여드립니다.`)}
-        ${gradeFilterBox}
+        ${mkTitle(`${subject} · ${m.grade}`, `${m.grade} 교과서 출판사와 단원을 선택하세요.`)}
+        ${pubGrid}
+        ${unitGrid}
         ${mkSortBar(list.length)}
         ${mkGrid(list)}`;
     }
