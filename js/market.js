@@ -133,8 +133,30 @@ const GRADE_SEMESTER_UNITS = {
     }
   },
   '영어': {
-    '1학기': ['Lesson 1', 'Lesson 2', 'Lesson 3', 'Lesson 4'],
-    '2학기': ['Lesson 5', 'Lesson 6', 'Lesson 7', 'Lesson 8']
+    '중1': {
+      '1학기': ['Lesson 1. My New School Life', 'Lesson 2. Daily Routines & Hobbies', 'Lesson 3. Healthy Habits', 'Lesson 4. Exploring Nature'],
+      '2학기': ['Lesson 5. Cultures Around the World', 'Lesson 6. Technology & Future', 'Lesson 7. Stories That Inspire', 'Lesson 8. Protecting Our Earth']
+    },
+    '중2': {
+      '1학기': ['Lesson 1. Express Yourself', 'Lesson 2. Food & Culture', 'Lesson 3. Smart Living', 'Lesson 4. Understanding Differences'],
+      '2학기': ['Lesson 5. Environment & Sustainability', 'Lesson 6. World Festivals', 'Lesson 7. Creative Problem Solving', 'Lesson 8. Looking Ahead']
+    },
+    '중3': {
+      '1학기': ['Lesson 1. Communication & Empathy', 'Lesson 2. Science in Everyday Life', 'Lesson 3. Art & Imagination', 'Lesson 4. Global Citizenship'],
+      '2학기': ['Lesson 5. History & Heritage', 'Lesson 6. AI & Digital Society', 'Lesson 7. Challenges & Growth', 'Lesson 8. Preparing for High School']
+    },
+    '고1': {
+      '1학기': ['Lesson 1. New Beginnings & Goals', 'Lesson 2. Empathy & Cooperation', 'Lesson 3. Environment & Ecology', 'Lesson 4. Science & Innovation'],
+      '2학기': ['Lesson 5. Culture & Diversity', 'Lesson 6. Media & Critical Thinking', 'Lesson 7. Economy & Society', 'Lesson 8. Future & Career']
+    },
+    '고2': {
+      '1학기': ['Lesson 1. Reading & Critical Analysis', 'Lesson 2. Society & Ethics', 'Lesson 3. Science & Technology', 'Lesson 4. Literature & Humanities'],
+      '2학기': ['Lesson 5. Global Issues & Cooperation', 'Lesson 6. Arts & Aesthetics', 'Lesson 7. Psychology & Behavior', 'Lesson 8. Advanced Discourse']
+    },
+    '고3': {
+      '1학기': ['Lesson 1. 수능 핵심 유형 독해', 'Lesson 2. 빈칸 추론 & 순서·삽입', 'Lesson 3. 어법·어휘 실전 완성', 'Lesson 4. 고난도 장문 독해'],
+      '2학기': ['Lesson 1. 파이널 실전 모의고사', 'Lesson 2. EBS 연계 집중 변형', 'Lesson 3. 킬러 문항 최종 점검', 'Lesson 4. 수능 직전 총정리']
+    }
   }
 };
 
