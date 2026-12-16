@@ -83,6 +83,7 @@ function renderApp() {
 
   switch (appState.currentPage) {
     case 'home':
+      if (typeof syncSubjectTabs === 'function') syncSubjectTabs(null);
       container.innerHTML = renderHomePage();
       initHomeCarousel();
       break;
