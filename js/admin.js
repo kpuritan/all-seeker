@@ -168,23 +168,23 @@ function renderAdminForm(p) {
       </div>
 
       <div class="grid sm:grid-cols-2 gap-3">
+        ${[1, 2].map(n => {
+          const sp = [s1, s2][n - 1];
+          return `
         <div class="space-y-2">
-          <label class="${label}">미리보기 1페이지</label>
-          <input id="af_s1_title" class="${input}" value="${esc(s1.title)}" placeholder="제목">
-          <textarea id="af_s1_text" rows="3" class="${input}" placeholder="샘플 내용">${esc(s1.text)}</textarea>
-        </div>
-        <div class="space-y-2">
-          <label class="${label}">미리보기 2페이지</label>
-          <input id="af_s2_title" class="${input}" value="${esc(s2.title)}" placeholder="제목">
-          <textarea id="af_s2_text" rows="3" class="${input}" placeholder="샘플 내용">${esc(s2.text)}</textarea>
-        </div>
+          <label class="${label}">미리보기 ${n}페이지</label>
+          <input id="af_s${n}_title" class="${input}" value="${esc(sp.title)}" placeholder="제목 (선택)">
+          <input id="af_s${n}_img" type="file" accept="image/*" class="hidden">
+          ${imageZone(`af_s${n}_img`, '미리보기 이미지 (선택)', !!sp.image)}
+          <textarea id="af_s${n}_text" rows="3" class="${input}" placeholder="샘플 내용 글 (선택)">${esc(sp.text)}</textarea>
+        </div>`;
+        }).join('')}
       </div>
 
       <div class="grid sm:grid-cols-2 gap-3">
         <div>
-          <label class="${label}">표지 이미지 (공개되는 이미지)</label>
-          <input id="af_thumb" type="file" accept="image/*" class="${input} bg-slate-50">
-          ${v.thumbnail ? `<p class="text-[11px] text-slate-400 mt-1">현재 이미지가 있습니다. 새로 고르면 교체됩니다.</p>` : ''}
+          <input id="af_thumb" type="file" accept="image/*" class="hidden">
+          ${imageZone('af_thumb', '표지 이미지 (공개되는 이미지)', !!v.thumbnail)}
         </div>
         <div>
           <label class="${label}">판매 파일 (PDF/HWP, 비공개 저장)</label>
@@ -257,11 +257,24 @@ async function adminSaveProduct(e) {
     const price = parseInt($('af_price').value, 10);
     const originalRaw = $('af_original').value;
     const samples = [];
-    [1, 2].forEach(n => {
+    const oldSamples = (adminState.editingId
+      ? (catalogState.dbProducts.find(p => p.id === adminState.editingId) || {}).samplePreview
+      : null) || [];
+    for (const n of [1, 2]) {
       const t = $(`af_s${n}_title`).value.trim();
       const x = $(`af_s${n}_text`).value.trim();
-      if (t || x) samples.push({ page: n, title: t || `미리보기 ${n}페이지`, text: x });
-    });
+      let img = (oldSamples[n - 1] && oldSamples[n - 1].image) || '';
+      const imgFile = $(`af_s${n}_img`).files[0];
+      if (imgFile) {
+        const path = await adminUpload('previews', imgFile, 'samples');
+        img = client.storage.from('previews').getPublicUrl(path).data.publicUrl;
+      }
+      if (t || x || img) {
+        const entry = { page: n, title: t, text: x };
+        if (img) entry.image = img;
+        samples.push(entry);
+      }
+    }
 
     const row = {
       title: $('af_title').value.trim(),
@@ -349,3 +362,88 @@ async function adminDelete(id) {
   adminSetMessage('삭제했습니다.', 'success');
   await loadCatalog();
 }
+
+// ------------------------------------------------------------
+// 이미지 칸: 캡처 후 Ctrl+V 붙여넣기 / 끌어다 놓기 / 파일 선택
+// ------------------------------------------------------------
+function imageZone(inputId, title, hasCurrent) {
+  return `
+    <div>
+      <div class="text-xs font-bold text-slate-700 mb-1">${esc(title)}</div>
+      <div id="${inputId}_zone" data-paste-zone="${inputId}" tabindex="0"
+           class="border-2 border-dashed border-slate-300 hover:border-teal-500 focus:border-teal-600 focus:bg-teal-50/40 outline-none rounded-lg p-3 text-center text-xs text-slate-500 cursor-pointer transition">
+        <div>이 칸을 클릭한 뒤 <b class="text-teal-700">Ctrl + V</b> 로 캡처 이미지를 붙여넣으세요</div>
+        <div class="mt-1 text-[11px] text-slate-400">끌어다 놓거나 <button type="button" onclick="document.getElementById('${inputId}').click()" class="text-teal-600 underline">파일 선택</button>도 가능합니다</div>
+        ${hasCurrent ? '<div class="mt-1 text-[11px] text-teal-700">현재 이미지가 있습니다. 새로 붙여넣으면 교체됩니다.</div>' : ''}
+        <img id="${inputId}_preview" class="hidden mx-auto mt-2 max-h-40 rounded border border-slate-200" alt="">
+      </div>
+    </div>`;
+}
+
+function setPastedImage(inputId, file) {
+  const input = document.getElementById(inputId);
+  if (!input || !file) return;
+  const ext = (file.type.split('/')[1] || 'png').replace(/[^a-z0-9]/gi, '') || 'png';
+  const named = file.name && file.name !== 'image.png'
+    ? file
+    : new File([file], `pasted_${Date.now()}.${ext}`, { type: file.type });
+  const dt = new DataTransfer();
+  dt.items.add(named);
+  input.files = dt.files;
+  showImagePreview(inputId);
+}
+
+function showImagePreview(inputId) {
+  const input = document.getElementById(inputId);
+  const img = document.getElementById(inputId + '_preview');
+  if (!input || !img || !input.files[0]) return;
+  const url = URL.createObjectURL(input.files[0]);
+  img.src = url;
+  img.classList.remove('hidden');
+  img.onload = () => URL.revokeObjectURL(url);
+}
+
+document.addEventListener('paste', (e) => {
+  if (!document.getElementById('af_thumb')) return; // 등록/수정 창이 열려 있을 때만
+  const items = (e.clipboardData && e.clipboardData.items) || [];
+  let file = null;
+  for (const it of items) {
+    if (it.type && it.type.startsWith('image/')) { file = it.getAsFile(); break; }
+  }
+  if (!file) return; // 글 붙여넣기는 그대로 둠
+
+  const active = document.activeElement;
+  let targetId = null;
+  const zone = active && active.closest ? active.closest('[data-paste-zone]') : null;
+  if (zone) {
+    targetId = zone.getAttribute('data-paste-zone');
+  } else if (!active || !/^(INPUT|TEXTAREA)$/.test(active.tagName)) {
+    // 칸을 고르지 않았다면 비어 있는 첫 이미지 칸(표지 → 미리보기1 → 미리보기2)에 넣음
+    targetId = ['af_thumb', 'af_s1_img', 'af_s2_img'].find(id => {
+      const el = document.getElementById(id);
+      return el && el.files.length === 0;
+    }) || null;
+  }
+  if (!targetId) return;
+  e.preventDefault();
+  setPastedImage(targetId, file);
+  showToast('이미지를 붙여넣었습니다.', 'success');
+});
+
+document.addEventListener('dragover', (e) => {
+  if (e.target.closest && e.target.closest('[data-paste-zone]')) e.preventDefault();
+});
+
+document.addEventListener('drop', (e) => {
+  const zone = e.target.closest && e.target.closest('[data-paste-zone]');
+  if (!zone) return;
+  e.preventDefault();
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) setPastedImage(zone.getAttribute('data-paste-zone'), f);
+});
+
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.type === 'file' && e.target.id && document.getElementById(e.target.id + '_zone')) {
+    showImagePreview(e.target.id);
+  }
+});

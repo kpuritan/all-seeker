@@ -1119,14 +1119,19 @@ function renderProductDetailPage() {
                     <span>PAGE 0${samplePageData.page} / 0${prod.samplePreview.length} (샘플본)</span>
                   </div>
 
+                  ${samplePageData.title ? `
                   <h4 class="text-base font-extrabold text-[#1A365D] mb-4 pb-2 border-b-2 border-teal-500/30">
                     ${samplePageData.title}
-                  </h4>
+                  </h4>` : ''}
+
+                  ${samplePageData.image ? `
+                  <img src="${samplePageData.image}" alt="미리보기 ${samplePageData.page}페이지" draggable="false" oncontextmenu="return false" class="w-full rounded border border-slate-200 pointer-events-none select-none mb-3">` : ''}
 
                   <!-- Document Text Body -->
+                  ${samplePageData.text ? `
                   <div class="text-xs sm:text-sm text-slate-700 leading-relaxed font-sans whitespace-pre-line space-y-3">
                     ${samplePageData.text}
-                  </div>
+                  </div>` : ''}
                 </div>
 
                 <!-- Document Footer in Preview -->
