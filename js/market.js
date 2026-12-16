@@ -26,7 +26,7 @@ const MARKET_CONFIG = {
       region: true,
       school: true
     },
-    ebs: { books: ['수능특강', '수능완성'], parts: ['문학', '독서', '화법과 언어'] }
+    ebs: { books: ['수능특강'], parts: ['문학', '독서', '화법과 언어'] }
   },
   '영어': {
     icon: '📗',
@@ -37,7 +37,7 @@ const MARKET_CONFIG = {
       region: true,
       school: true
     },
-    ebs: { books: ['수능특강', '수능완성'], parts: [] }
+    ebs: { books: ['수능특강'], parts: [] }
   },
   '수학': {
     icon: '📙',
@@ -48,7 +48,7 @@ const MARKET_CONFIG = {
       region: true,
       school: true
     },
-    ebs: { books: ['수능특강', '수능완성'], parts: [] }
+    ebs: { books: ['수능특강'], parts: [] }
   },
   '과학': {
     icon: '📕',
@@ -59,7 +59,7 @@ const MARKET_CONFIG = {
       region: true,
       school: true
     },
-    ebs: { books: ['수능특강', '수능완성'], parts: [] }
+    ebs: { books: ['수능특강'], parts: [] }
   },
   '사회': {
     icon: '📒',
@@ -70,7 +70,7 @@ const MARKET_CONFIG = {
       region: true,
       school: true
     },
-    ebs: { books: ['수능특강', '수능완성'], parts: [] }
+    ebs: { books: ['수능특강'], parts: [] }
   },
   '한국사': {
     icon: '📜',
@@ -81,7 +81,7 @@ const MARKET_CONFIG = {
       region: true,
       school: true
     },
-    ebs: { books: ['수능특강', '수능완성'], parts: [] }
+    ebs: { books: ['수능특강'], parts: [] }
   }
 };
 
