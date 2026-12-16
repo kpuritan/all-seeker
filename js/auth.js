@@ -140,15 +140,22 @@ async function submitAuth() {
   setAuthMessage('처리 중...');
   if (authState.mode === 'register') {
     const name = document.getElementById('authNameInput').value.trim();
+    const phone = document.getElementById('authPhoneInput')?.value.trim() || '';
     if (!name) { setAuthMessage('이름을 입력해주세요.', true); return; }
+    if (!phone) { setAuthMessage('전화번호를 입력해주세요.', true); return; }
     if (password.length < 8) { setAuthMessage('비밀번호는 8자 이상이어야 합니다.', true); return; }
-    const { error } = await authState.client.auth.signUp({
+    const { data, error } = await authState.client.auth.signUp({
       email,
       password,
-      options: { data: { name, role: authState.role } }
+      options: { data: { name, role: authState.role, phone } }
     });
     if (error) { setAuthMessage('가입 실패: ' + error.message, true); return; }
-    setAuthMessage('가입 완료! 이메일로 온 인증 링크를 눌러 확인해주세요.');
+    if (data?.session) {
+      toggleAuthModal(false);
+      if (typeof showToast === 'function') showToast('회원가입 및 로그인되었습니다.', 'success');
+    } else {
+      setAuthMessage('가입 완료! 이메일로 온 인증 링크를 눌러 확인해주세요.');
+    }
   } else {
     const { error } = await authState.client.auth.signInWithPassword({ email, password });
     if (error) { setAuthMessage('로그인 실패: ' + error.message, true); return; }
