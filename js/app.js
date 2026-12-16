@@ -144,7 +144,7 @@ function switchUserMode(mode) {
 // 상단 과목 탭 선택 & 카테고리 필터링
 // ==========================================
 function syncSubjectTabs(subject) {
-  ['국어', '영어', '수학', '과학', '사회'].forEach(s => {
+  ['국어', '영어', '수학', '과학', '사회', '한국사'].forEach(s => {
     const tabBtn = document.getElementById(`tab_sub_${s}`);
     if (!tabBtn) return;
     tabBtn.className = s === subject

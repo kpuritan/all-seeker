@@ -21,6 +21,8 @@ function mapProductRow(r) {
     subject: r.subject,
     publisher: r.publisher || '',
     category: r.category || '',
+    semester: r.semester || '',
+    unit: r.unit || '',
     region: r.region || '',
     school: r.school || '',
     ebsBook: r.ebs_book || '',

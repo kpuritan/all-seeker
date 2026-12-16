@@ -71,6 +71,48 @@ const MARKET_CONFIG = {
       school: true
     },
     ebs: { books: ['수능특강', '수능완성'], parts: [] }
+  },
+  '한국사': {
+    icon: '📜',
+    grades: ['중1', '중2', '중3', '고1', '고2', '고3'],
+    naesin: {
+      grades: ['고1', '고2', '고3'],
+      publishers: ['비상교육', '천재교육', '미래엔', '동아출판', '지학사', '금성출판사', '해냄에듀', '씨마스'],
+      region: true,
+      school: true
+    },
+    ebs: { books: ['수능특강', '수능완성'], parts: [] }
+  }
+};
+
+// 국어·영어 학년별 교과서 출판사 & 1·2학기 단원 구성
+const GRADE_TEXTBOOK_PUBLISHERS = {
+  '국어': {
+    '중1': ['비상교육', '천재교육(노)', '천재교육(박)', '미래엔', '동아출판', '지학사', '창비', '교학사'],
+    '중2': ['비상교육', '천재교육(노)', '천재교육(박)', '미래엔', '동아출판', '지학사', '창비', '교학사'],
+    '중3': ['비상교육', '천재교육(노)', '천재교육(박)', '미래엔', '동아출판', '지학사', '창비', '교학사'],
+    '고1': ['비상교육(박)', '천재교육(박)', '천재교육(이)', '미래엔', '신사고', '창비', '해냄에듀', '지학사', '동아출판', '금성출판사'],
+    '고2': ['비상교육', '천재교육', '미래엔', '신사고', '창비', '해냄에듀', '지학사', '동아출판', '금성출판사'],
+    '고3': ['비상교육', '천재교육', '미래엔', '신사고', '창비', '해냄에듀', '지학사', '동아출판']
+  },
+  '영어': {
+    '중1': ['동아출판(윤)', '동아출판(이)', '천재교육(이)', '천재교육(정)', '미래엔', '비상교육', 'YBM(박)', 'YBM(송)', '능률(김)', '능률(양)', '지학사'],
+    '중2': ['동아출판(윤)', '동아출판(이)', '천재교육(이)', '천재교육(정)', '미래엔', '비상교육', 'YBM(박)', 'YBM(송)', '능률(김)', '능률(양)', '지학사'],
+    '중3': ['동아출판(윤)', '동아출판(이)', '천재교육(이)', '천재교육(정)', '미래엔', '비상교육', 'YBM(박)', 'YBM(송)', '능률(김)', '능률(양)', '지학사'],
+    '고1': ['능률(김)', '능률(양)', 'YBM(박)', 'YBM(한)', '천재교육(이)', '천재교육(김)', '비상교육(홍)', '미래엔', '동아출판(이)', '지학사', '금성출판사'],
+    '고2': ['능률(김)', '능률(양)', 'YBM(박)', 'YBM(한)', '천재교육(이)', '비상교육(홍)', '미래엔', '동아출판', '지학사'],
+    '고3': ['능률', 'YBM', '천재교육', '비상교육', '미래엔', '동아출판', '지학사']
+  }
+};
+
+const GRADE_SEMESTER_UNITS = {
+  '국어': {
+    '1학기': ['1단원', '2단원', '3단원', '4단원'],
+    '2학기': ['1단원', '2단원', '3단원', '4단원']
+  },
+  '영어': {
+    '1학기': ['Lesson 1', 'Lesson 2', 'Lesson 3', 'Lesson 4'],
+    '2학기': ['Lesson 5', 'Lesson 6', 'Lesson 7', 'Lesson 8']
   }
 };
 
@@ -90,6 +132,9 @@ function mkState() {
       grade: null,     // 과정/학년
       book: null,      // EBS 교재
       part: null,      // EBS 영역
+      gPub: '',        // 과정/학년: 교과서 출판사
+      gSem: '',        // 과정/학년: 학기 ('1학기' | '2학기')
+      gUnit: '',       // 과정/학년: 단원
       nGrade: '',      // 내신: 학년
       nPub: '',        // 내신: 교과서 출판사
       nRegion: '',     // 내신: 지역
@@ -104,6 +149,7 @@ function mkGo(next) {
   const keys = ['subject', 'section', 'grade', 'book', 'part'];
   keys.forEach(k => { m[k] = next[k] === undefined ? null : next[k]; });
   if (next.section !== 'naesin') { m.nGrade = ''; m.nPub = ''; m.nRegion = ''; m.nSchool = ''; }
+  if (next.section !== 'grade') { m.gPub = ''; m.gSem = ''; m.gUnit = ''; }
   appState.filters.search = '';
   if (typeof syncSubjectTabs === 'function') syncSubjectTabs(m.subject);
   if (appState.currentPage !== 'market') navigateTo('market');
@@ -117,7 +163,19 @@ function mkSetNaesin(key, value) {
   renderApp();
 }
 
-function mkResetNaesin() {
+function mkResetGradeFilter() {
+  const m = mkState();
+  m.gPub = ''; m.gSem = ''; m.gUnit = '';
+  renderApp();
+}
+
+function mkSetGrade(key, value) {
+  const m = mkState();
+  if (m[key] === value) return;
+  m[key] = value;
+  if (key === 'gSem') m.gUnit = '';
+  renderApp();
+}
   const m = mkState();
   m.nGrade = ''; m.nPub = ''; m.nRegion = ''; m.nSchool = '';
   renderApp();
@@ -138,6 +196,9 @@ function mkItems(opt) {
   if (opt.category) out = out.filter(p => p.category === opt.category);
   if (opt.book) out = out.filter(p => p.ebsBook === opt.book);
   if (opt.part) out = out.filter(p => p.ebsPart === opt.part);
+  if (opt.gPub) out = out.filter(p => p.publisher === opt.gPub);
+  if (opt.gSem) out = out.filter(p => p.semester === opt.gSem);
+  if (opt.gUnit) out = out.filter(p => p.unit === opt.gUnit);
   if (opt.nGrade) out = out.filter(p => p.grade === opt.nGrade);
   if (opt.nPub) out = out.filter(p => p.publisher === opt.nPub);
   if (opt.nRegion) out = out.filter(p => p.region === opt.nRegion);
@@ -364,10 +425,47 @@ function renderMarketPage() {
           ${cfg.grades.map(g => mkFolder(g, subject + ' ' + g + ' 자료', mkItems({ subject, grade: g }).length, `mkGo({subject:${sq}, section:'grade', grade:'${g}'})`, g.startsWith('중') ? '🟢' : '🔵')).join('')}
         </div>`;
     } else {
-      const list = mkItems({ subject, grade: m.grade });
+      const list = mkItems({ subject, grade: m.grade, gPub: m.gPub, gSem: m.gSem, gUnit: m.gUnit });
+      const pubs = (GRADE_TEXTBOOK_PUBLISHERS[subject] && GRADE_TEXTBOOK_PUBLISHERS[subject][m.grade]) || [];
+      const semUnits = GRADE_SEMESTER_UNITS[subject] || null;
+      const units = (semUnits && m.gSem && semUnits[m.gSem]) ? semUnits[m.gSem] : [];
+      const sel = 'w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500';
+      const lab = 'block text-[11px] font-bold text-slate-500 mb-1.5';
+      const gradeFilterBox = (pubs.length || semUnits) ? `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm font-extrabold text-slate-900">교과서 · 학기 · 단원 선택</span>
+            ${(m.gPub || m.gSem || m.gUnit) ? `<button onclick="mkResetGradeFilter()" class="text-xs text-slate-400 hover:text-slate-700">필터 초기화</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="${lab}">① 교과서 출판사</label>
+              <select class="${sel}" onchange="mkSetGrade('gPub', this.value)">
+                <option value="">전체 출판사</option>
+                ${pubs.map(p => `<option ${m.gPub === p ? 'selected' : ''}>${p}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="${lab}">② 학기</label>
+              <select class="${sel}" onchange="mkSetGrade('gSem', this.value)">
+                <option value="">전체 학기</option>
+                <option value="1학기" ${m.gSem === '1학기' ? 'selected' : ''}>1학기</option>
+                <option value="2학기" ${m.gSem === '2학기' ? 'selected' : ''}>2학기</option>
+              </select>
+            </div>
+            <div>
+              <label class="${lab}">③ 단원</label>
+              <select class="${sel}" onchange="mkSetGrade('gUnit', this.value)" ${!m.gSem ? 'disabled' : ''}>
+                <option value="">${m.gSem ? '전체 단원' : '학기를 먼저 선택하세요'}</option>
+                ${units.map(u => `<option ${m.gUnit === u ? 'selected' : ''}>${u}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>` : '';
       main = `
         ${mkCrumbs(crumbs.concat([{ label: m.grade }]))}
         ${mkTitle(`${subject} · ${m.grade}`, `${m.grade} 자료를 모두 보여드립니다.`)}
+        ${gradeFilterBox}
         ${mkSortBar(list.length)}
         ${mkGrid(list)}`;
     }
