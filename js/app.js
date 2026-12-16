@@ -158,14 +158,12 @@ function syncSubjectTabs(subject) {
 function selectSubjectTab(subject) {
   appState.selectedSubjectTab = subject;
   syncSubjectTabs(subject);
+  if (typeof mkGo === 'function') {
+    mkGo({ subject: subject });
+    return;
+  }
   appState.filters.subjects = [subject];
   appState.filters.search = '';
-  if (typeof ensureMarketFilters === 'function') {
-    const f = ensureMarketFilters();
-    mfClearTrackSilently(f);
-    const cfg = marketCfg(subject);
-    if (cfg) f.grades = f.grades.filter(g => cfg.grades.includes(g));
-  }
   navigateTo('market');
 }
 
