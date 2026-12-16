@@ -510,13 +510,16 @@ function renderMarketPage() {
             <span class="text-sm font-extrabold text-slate-900">② ${m.gPub} · 1학기 / 2학기 단원 선택</span>
             ${(m.gSem || m.gUnit) ? `<button onclick="mkSetGrade('gSem', ''); mkSetGrade('gUnit', '')" class="text-xs text-slate-400 hover:text-slate-700">전체 단원</button>` : ''}
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${['1학기', '2학기'].flatMap((sem, sIdx) => {
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${['1학기', '2학기'].map((sem, sIdx) => {
               const semCode = `${gNum}-${sIdx + 1}`;
-              return (semUnits[sem] || []).map(u => {
-                const active = m.gSem === sem && m.gUnit === u;
-                return `<button type="button" onclick="mkSelectGradeUnit('${sem}', '${u.replace(/'/g, "\\'")}')" class="px-3.5 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition ${active ? 'bg-teal-600 border-teal-600 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-teal-500 hover:bg-white'}"><span class="font-extrabold mr-1.5 ${active ? 'text-teal-100' : 'text-teal-700'}">${semCode}</span>${u}</button>`;
-              });
+              return `<div class="space-y-2">
+                <div class="text-xs font-extrabold text-slate-500 px-1">${sem}</div>
+                ${(semUnits[sem] || []).map(u => {
+                  const active = m.gSem === sem && m.gUnit === u;
+                  return `<button type="button" onclick="mkSelectGradeUnit('${sem}', '${u.replace(/'/g, "\\'")}')" class="w-full px-3.5 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition ${active ? 'bg-teal-600 border-teal-600 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-teal-500 hover:bg-white'}"><span class="font-extrabold mr-1.5 ${active ? 'text-teal-100' : 'text-teal-700'}">${semCode}</span>${u}</button>`;
+                }).join('')}
+              </div>`;
             }).join('')}
           </div>
         </div>` : '';
