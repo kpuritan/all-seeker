@@ -104,6 +104,9 @@ function renderApp() {
     case 'admin':
       container.innerHTML = renderAdminPage();
       break;
+    case 'pass':
+      container.innerHTML = renderPassPage();
+      break;
     default:
       container.innerHTML = renderHomePage();
   }
@@ -193,8 +196,28 @@ function onSearchSubjectChange(subj) {
 
 function toggleCategoryMenu() {
   const menu = document.getElementById('categoryDropdown');
-  if (menu) menu.classList.toggle('hidden');
+  const btn = document.getElementById('categoryToggleBtn');
+  if (!menu) return;
+  menu.classList.toggle('hidden');
+  if (!menu.classList.contains('hidden') && btn) {
+    // 가로 스크롤 영역 안에서 잘리지 않도록 화면 기준(fixed)으로 위치를 잡습니다.
+    const r = btn.getBoundingClientRect();
+    menu.style.position = 'fixed';
+    menu.style.top = (r.bottom + 4) + 'px';
+    menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+    menu.style.maxWidth = '94vw';
+    menu.style.maxHeight = '75vh';
+    menu.style.overflowY = 'auto';
+  }
 }
+
+// 메뉴 바깥을 누르면 닫기
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('categoryDropdown');
+  if (!menu || menu.classList.contains('hidden')) return;
+  if (e.target.closest('#categoryDropdown') || e.target.closest('#categoryToggleBtn')) return;
+  menu.classList.add('hidden');
+});
 
 function handleGlobalSearch(e) {
   e.preventDefault();
@@ -2125,8 +2148,7 @@ function showToast(message, type = 'info') {
 // 1318패스, 캐시, 엑스퍼트, 웰컴 팝업 핸들러
 // ==========================================
 function openChasaPassModal() {
-  const modal = document.getElementById('chasaPassModal');
-  if (modal) modal.classList.remove('hidden');
+  navigateTo('pass');
 }
 
 function closeChasaPassModal() {
@@ -2136,12 +2158,12 @@ function closeChasaPassModal() {
 
 function buyPass(passName) {
   closeChasaPassModal();
-  showToast(`[${passName}] 이용권이 신청되었습니다! 10만 문항을 무제한 이용하세요.`, 'success');
+  showToast('이용권 결제는 정식 오픈 후 제공됩니다.', 'info');
 }
 
 function openCashModal() {
-  const modal = document.getElementById('cashModal');
-  if (modal) modal.classList.remove('hidden');
+  if (typeof passState !== 'undefined') passState.tab = 'cash';
+  navigateTo('pass');
 }
 
 function closeCashModal() {
@@ -2151,7 +2173,7 @@ function closeCashModal() {
 
 function chargeCash(amount, bonus) {
   closeCashModal();
-  showToast(`${amount.toLocaleString()}원 충전 완료! (+${bonus.toLocaleString()} 보너스 캐시 지급)`, 'success');
+  showToast('캐시 충전은 정식 오픈 후 제공됩니다.', 'info');
 }
 
 function openExpertModal() {
