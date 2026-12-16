@@ -107,8 +107,30 @@ const GRADE_TEXTBOOK_PUBLISHERS = {
 
 const GRADE_SEMESTER_UNITS = {
   '국어': {
-    '1학기': ['1단원', '2단원', '3단원', '4단원'],
-    '2학기': ['1단원', '2단원', '3단원', '4단원']
+    '중1': {
+      '1학기': ['1단원 문학의 빛깔과 표현', '2단원 읽고 요약하며 생각 키우기', '3단원 언어의 본질과 국어생활', '4단원 공감하며 듣고 말하기'],
+      '2학기': ['1단원 삶과 문학의 만남', '2단원 매체 자료와 비판적 읽기', '3단원 어휘의 체계와 양상', '4단원 설득하는 글쓰기']
+    },
+    '중2': {
+      '1학기': ['1단원 문학 작품의 재구성과 감상', '2단원 설명하는 글과 읽기 전략', '3단원 올바른 발음과 표기', '4단원 대화의 원리와 소통'],
+      '2학기': ['1단원 시와 소설의 풍자와 해학', '2단원 논증과 추론적 읽기', '3단원 품사의 종류와 특성', '4단원 보고서와 매체 제작']
+    },
+    '중3': {
+      '1학기': ['1단원 문학의 가치와 시대적 배경', '2단원 주장과 근거의 타당성 평가', '3단원 음운 체계와 변동', '4단원 토론과 설득의 전략'],
+      '2학기': ['1단원 고전 문학의 멋과 지혜', '2단원 통합적 읽기와 문제 해결', '3단원 문장의 짜임과 표현', '4단원 성찰하는 글쓰기와 발표']
+    },
+    '고1': {
+      '1학기': ['1단원 문학의 수용과 생산', '2단원 읽기의 방법과 독서 성찰', '3단원 음운 변동과 한글 맞춤법', '4단원 화법과 작문의 실제'],
+      '2학기': ['1단원 한국 문학의 흐름과 갈래', '2단원 비판적·창의적 읽기와 쓰기', '3단원 문법 요소와 국어의 변천', '4단원 매체 소통과 문화']
+    },
+    '고2': {
+      '1학기': ['1단원 문학의 본질과 갈래별 감상', '2단원 사실적·추론적 독서', '3단원 화법의 원리와 대화 전략', '4단원 작문의 과정과 유형'],
+      '2학기': ['1단원 한국 문학의 전개와 세계화', '2단원 비판적·통합적 독서', '3단원 언어와 매체의 탐구', '4단원 심화 글쓰기와 발표']
+    },
+    '고3': {
+      '1학기': ['1단원 수능 문학 갈래별 핵심', '2단원 수능 독서 영역별 독해', '3단원 화법과 작문 실전', '4단원 언어와 매체 실전'],
+      '2학기': ['1단원 파이널 현대·고전 문학', '2단원 파이널 인문·사회·과학 독서', '3단원 실전 모의고사 집중', '4단원 취약 유형 최종 점검']
+    }
   },
   '영어': {
     '1학기': ['Lesson 1', 'Lesson 2', 'Lesson 3', 'Lesson 4'],
@@ -429,8 +451,9 @@ function renderMarketPage() {
     } else {
       const list = mkItems({ subject, grade: m.grade, gPub: m.gPub, gSem: m.gSem, gUnit: m.gUnit });
       const pubs = (GRADE_TEXTBOOK_PUBLISHERS[subject] && GRADE_TEXTBOOK_PUBLISHERS[subject][m.grade]) || [];
-      const semUnits = GRADE_SEMESTER_UNITS[subject] || null;
-      const units = (semUnits && m.gSem && semUnits[m.gSem]) ? semUnits[m.gSem] : [];
+      const semMap = GRADE_SEMESTER_UNITS[subject];
+      const semUnits = semMap ? (semMap[m.grade] || semMap) : null;
+      const units = (semUnits && m.gSem && Array.isArray(semUnits[m.gSem])) ? semUnits[m.gSem] : [];
       const sel = 'w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500';
       const lab = 'block text-[11px] font-bold text-slate-500 mb-1.5';
       const gradeFilterBox = (pubs.length || semUnits) ? `
