@@ -1,0 +1,316 @@
+/**
+ * 1318내신닷컴 - 문제은행 & 시험지 제작기 (js/qbank.js)
+ */
+
+const QB_SUBJECTS = [
+  { id: '국어', icon: '📘', desc: '지문·작품별 / 문법·독서' },
+  { id: '영어', icon: '📗', desc: '본문·어법 / 모의고사 변형' },
+  { id: '수학', icon: '📙', desc: '단원·유형별 / 킬러·서술형' },
+  { id: '과학', icon: '📕', desc: '통합과학 / 물·화·생·지' },
+  { id: '사회', icon: '📒', desc: '통합사회 / 역사·지리·일반사회' },
+  { id: '한국사', icon: '📜', desc: '시대·주제별 핵심 기출' }
+];
+
+const QB_DESIGNS = [
+  { id: 'classic', name: '① 클래식 모의고사형', desc: '전통 2단 흑백 시험지' },
+  { id: 'modern', name: '② 모던 학원형', desc: '네이비 헤더 + 깔끔 2단' },
+  { id: 'minimal', name: '③ 깔끔 미니멀형', desc: '틸 포인트 + 정돈된 레이아웃' },
+  { id: 'notebook', name: '④ 학생 풀이노트형', desc: '1단 + 넓은 풀이 여백' },
+  { id: 'school', name: '⑤ 실전 내신형', desc: '학교 시험지 스타일' }
+];
+
+const QB_FILTERS = {
+  '국어': [
+    { key: 'grade', label: '① 학년', options: ['전체', '중1', '중2', '중3', '고1', '고2', '고3'] },
+    { key: 'publisher', label: '② 출판사', options: ['전체', '비상교육(박)', '비상교육(강)', '천재교육(박)', '천재교육(이)', '미래엔', '신사고', '창비', '해냄에듀', '지학사', '동아출판'] },
+    { key: 'unit', label: '③ 단원', options: ['전체', '1단원', '2단원', '3단원', '4단원'] },
+    { key: 'passage', label: '④ 작품/영역', options: ['전체', '현대시', '고전시가', '현대소설', '고전소설', '문법·음운', '독서·비문학'] },
+    { key: 'level', label: '⑤ 난이도', options: ['전체', '상', '중', '하'] },
+    { key: 'type', label: '⑥ 문항 유형', options: ['전체', '객관식', '서술형'] }
+  ],
+  '영어': [
+    { key: 'grade', label: '① 학년', options: ['전체', '중1', '중2', '중3', '고1', '고2', '고3'] },
+    { key: 'publisher', label: '② 출판사', options: ['전체', 'YBM(한)', 'YBM(박)', '능률(김)', '능률(양)', '천재(이)', '비상(홍)', '동아(이)', '미래엔'] },
+    { key: 'unit', label: '③ 단원(Lesson)', options: ['전체', 'Lesson 1', 'Lesson 2', 'Lesson 3', 'Lesson 4', 'Lesson 5', 'Lesson 6'] },
+    { key: 'passage', label: '④ 영역', options: ['전체', '본문 내용일치', '어법·어휘', '빈칸 추론', '순서·삽입', '서술형 영작'] },
+    { key: 'level', label: '⑤ 난이도', options: ['전체', '상', '중', '하'] },
+    { key: 'type', label: '⑥ 문항 유형', options: ['전체', '객관식', '서술형'] }
+  ]
+};
+
+const QB_DEFAULT_FILTERS = [
+  { key: 'grade', label: '① 학년', options: ['전체', '중1', '중2', '중3', '고1', '고2', '고3'] },
+  { key: 'term', label: '② 과정/학기', options: ['전체', '1학기 중간', '1학기 기말', '2학기 중간', '2학기 기말'] },
+  { key: 'unit', label: '③ 단원', options: ['전체', '1단원', '2단원', '3단원', '4단원'] },
+  { key: 'topic', label: '④ 세부 유형', options: ['전체', '개념 확인', '유형 적용', '고난도 킬러', '자료 해석'] },
+  { key: 'level', label: '⑤ 난이도', options: ['전체', '상', '중', '하'] },
+  { key: 'type', label: '⑥ 문항 유형', options: ['전체', '객관식', '서술형'] }
+];
+
+const qbState = {
+  subject: null,
+  filters: {},
+  academy: '1318 내신학원',
+  student: '',
+  title: '2026 1학기 중간고사 대비 모의평가',
+  count: 10,
+  includeAnswer: true,
+  design: 'modern',
+  generated: []
+};
+
+function openQuestionBank(subject = null) {
+  qbState.subject = subject;
+  qbState.filters = {};
+  qbState.generated = [];
+  renderQuestionBank();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getQbFilterDefs(subject) {
+  return QB_FILTERS[subject] || QB_DEFAULT_FILTERS;
+}
+
+function buildSampleQuestions(subject, count, filters) {
+  const level = filters.level && filters.level !== '전체' ? filters.level : '중';
+  const type = filters.type && filters.type !== '전체' ? filters.type : '객관식';
+  const grade = filters.grade && filters.grade !== '전체' ? filters.grade : '고1';
+  const unit = filters.unit && filters.unit !== '전체' ? filters.unit : '1단원';
+  const list = [];
+  for (let i = 1; i <= count; i++) {
+    const isEssay = type === '서술형' || (filters.type === '전체' && i % 5 === 0);
+    const lv = filters.level && filters.level !== '전체' ? filters.level : ['하', '중', '상'][i % 3];
+    list.push({
+      no: i,
+      subject,
+      grade,
+      unit,
+      level: lv,
+      type: isEssay ? '서술형' : '객관식',
+      source: `2025 기출 변형 · ${grade} ${unit}`,
+      stem: isEssay
+        ? `[${subject} · ${unit}] 다음 주어진 조건을 바탕으로 핵심 원리를 서술하시오. (부분 점수 있음)`
+        : `[${subject} · ${unit}] 다음 글(또는 자료)에 대한 설명으로 가장 적절한 것은?`,
+      choices: isEssay ? [] : ['① 핵심 개념의 적용이 적절하다.', '② 조건에 따른 변화가 반대로 서술되었다.', '③ 제시된 자료의 추세와 일치하지 않는다.', '④ 예외적인 경우에만 성립하는 설명이다.', '⑤ 앞선 근거와 논리적으로 모순된다.'],
+      answer: isEssay ? '핵심 키워드를 포함하여 인과관계가 드러나도록 서술' : '①',
+      explanation: `${grade} ${subject} ${unit}의 핵심 개념을 확인하는 기출 기반 문항입니다.`
+    });
+  }
+  return list;
+}
+
+function generateQbExam() {
+  const academyEl = document.getElementById('qbAcademyInput');
+  const studentEl = document.getElementById('qbStudentInput');
+  const titleEl = document.getElementById('qbTitleInput');
+  const countEl = document.getElementById('qbCountSelect');
+  const ansEl = document.getElementById('qbAnswerCheck');
+  if (academyEl) qbState.academy = academyEl.value.trim() || '1318 내신학원';
+  if (studentEl) qbState.student = studentEl.value.trim();
+  if (titleEl) qbState.title = titleEl.value.trim() || `${qbState.subject} 맞춤 시험지`;
+  if (countEl) qbState.count = parseInt(countEl.value, 10) || 10;
+  if (ansEl) qbState.includeAnswer = ansEl.checked;
+
+  qbState.generated = buildSampleQuestions(qbState.subject, qbState.count, qbState.filters);
+  renderQuestionBank();
+  const preview = document.getElementById('qbPreviewSection');
+  if (preview) preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function setQbFilter(key, val) {
+  qbState.filters[key] = val;
+}
+
+function setQbDesign(designId) {
+  qbState.design = designId;
+  renderQuestionBank();
+}
+
+function printQbExam() {
+  const area = document.getElementById('qbPrintArea');
+  if (!area) return;
+  const win = window.open('', '_blank', 'width=900,height=1000');
+  if (!win) {
+    alert('팝업 차단을 해제한 뒤 다시 인쇄를 눌러주세요.');
+    return;
+  }
+  win.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${qbState.title}</title>
+    <script src="https://cdn.tailwindcss.com"><\/script>
+    <style>@media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .page-break { page-break-before: always; } }</style>
+    </head><body class="bg-white p-6">${area.innerHTML}<script>setTimeout(()=>window.print(), 400);<\/script></body></html>`);
+  win.document.close();
+}
+
+function renderQbPreview() {
+  if (!qbState.generated.length) {
+    return `
+      <div class="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-12 text-center text-slate-400">
+        <div class="text-4xl mb-3">📝</div>
+        <div class="font-bold text-slate-600">위에서 필터와 시험지 설정을 고른 뒤 [시험지 생성하기]를 눌러주세요.</div>
+        <div class="text-xs mt-1">선택한 디자인(5종)으로 2단 시험지와 정답지가 바로 생성됩니다.</div>
+      </div>`;
+  }
+
+  const d = qbState.design;
+  const headerStyles = {
+    classic: 'border-b-2 border-slate-900 pb-4 text-slate-900',
+    modern: 'bg-[#1A365D] text-white p-5 rounded-xl',
+    minimal: 'border-l-4 border-teal-500 pl-4 py-2 text-slate-900',
+    notebook: 'bg-amber-50 border border-amber-200 p-4 rounded-xl text-slate-900',
+    school: 'border-2 border-slate-800 p-4 text-slate-900'
+  };
+  const isOneCol = d === 'notebook';
+  const gridCls = isOneCol ? 'grid-cols-1 gap-6' : 'grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6';
+
+  const questionsHtml = qbState.generated.map(q => `
+    <div class="break-inside-avoid ${isOneCol ? 'pb-12 border-b border-dashed border-slate-200' : ''}">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <span class="font-black text-slate-900 text-sm">${q.no}. <span class="text-[11px] font-semibold text-teal-700">[${q.level} · ${q.type}]</span></span>
+        <span class="text-[10px] text-slate-400">${q.source}</span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-800 leading-relaxed mb-2">${q.stem}</p>
+      ${q.choices.length
+        ? `<div class="space-y-1 pl-2 text-xs text-slate-700">${q.choices.map(c => `<div>${c}</div>`).join('')}</div>`
+        : `<div class="mt-2 h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50/50"></div>`}
+    </div>`).join('');
+
+  const answerHtml = qbState.includeAnswer ? `
+    <div class="mt-10 pt-6 border-t-2 border-slate-300 page-break">
+      <h4 class="font-black text-slate-900 text-sm mb-3">📌 정답 및 해설</h4>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        ${qbState.generated.map(q => `
+          <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+            <span class="font-bold text-slate-900">${q.no}번:</span> <span class="font-bold text-teal-700">${q.answer}</span>
+            <div class="text-[11px] text-slate-500 mt-0.5">${q.explanation}</div>
+          </div>`).join('')}
+      </div>
+    </div>` : '';
+
+  return `
+    <div id="qbPreviewSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-bold text-teal-600">미리보기</span>
+          <h3 class="text-base font-black text-slate-900">생성된 시험지 (${qbState.generated.length}문항)</h3>
+        </div>
+        <button onclick="printQbExam()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow transition">
+          🖨️ 인쇄 / PDF 저장
+        </button>
+      </div>
+      <div id="qbPrintArea">
+        <div class="${headerStyles[d] || headerStyles.modern} mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs opacity-80 mb-1">
+            <span class="font-bold">${qbState.academy}</span>
+            <span>과목: ${qbState.subject}${qbState.student ? ` · 학생: ${qbState.student}` : ''}</span>
+          </div>
+          <div class="text-lg sm:text-xl font-black">${qbState.title}</div>
+        </div>
+        <div class="grid ${gridCls}">${questionsHtml}</div>
+        ${answerHtml}
+      </div>
+    </div>`;
+}
+
+function renderQuestionBank() {
+  const root = document.getElementById('mainView');
+  if (!root) return;
+
+  if (!qbState.subject) {
+    root.innerHTML = `
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold mb-2">1318 문제은행</span>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900">나만의 맞춤형 시험지 만들기</h1>
+            <p class="text-sm text-slate-500 mt-1">과목을 선택하면 6가지 상세 필터와 5가지 시험지 디자인으로 바로 제작할 수 있습니다.</p>
+          </div>
+          <button onclick="navigateTo('home')" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">홈으로</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${QB_SUBJECTS.map(s => `
+            <button onclick="openQuestionBank('${s.id}')" class="text-left p-6 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/30 shadow-xs hover:shadow-md transition group">
+              <div class="text-3xl mb-3">${s.icon}</div>
+              <div class="text-lg font-black text-slate-900 group-hover:text-teal-700">${s.id} 문제은행</div>
+              <div class="text-xs text-slate-500 mt-1">${s.desc}</div>
+            </button>`).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  const filterDefs = getQbFilterDefs(qbState.subject);
+  root.innerHTML = `
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-slate-400 font-semibold mb-1">
+            <a href="javascript:void(0)" onclick="openQuestionBank(null)" class="hover:text-teal-600">문제은행</a> &rsaquo; <span class="text-slate-700">${qbState.subject}</span>
+          </div>
+          <h1 class="text-2xl font-black text-slate-900">${qbState.subject} 문제은행 · 시험지 제작</h1>
+        </div>
+        <button onclick="openQuestionBank(null)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">과목 다시 선택</button>
+      </div>
+
+      <!-- 6개 필터 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        <h2 class="text-sm font-black text-slate-900 mb-3">1. 문항 조건 선택 (6가지 필터)</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          ${filterDefs.map(f => `
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">${f.label}</label>
+              <select onchange="setQbFilter('${f.key}', this.value)" class="w-full px-2.5 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                ${f.options.map(opt => `<option value="${opt}" ${(qbState.filters[f.key] || '전체') === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+              </select>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- 시험지 상세 설정 & 디자인 5종 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5">
+        <h2 class="text-sm font-black text-slate-900">2. 시험지 상세 설정 & 디자인 선택</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">학원명 (또는 학교명)</label>
+            <input id="qbAcademyInput" type="text" value="${qbState.academy}" placeholder="예: 1318 내신학원" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">학생 이름 / 반</label>
+            <input id="qbStudentInput" type="text" value="${qbState.student}" placeholder="예: 김민수 / 고1 A반" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">시험지 제목</label>
+            <input id="qbTitleInput" type="text" value="${qbState.title}" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">문항 수</label>
+            <select id="qbCountSelect" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white">
+              ${[5, 10, 15, 20, 25, 30].map(n => `<option value="${n}" ${qbState.count === n ? 'selected' : ''}>${n}문항</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-2">시험지 디자인 선택 (5종)</label>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            ${QB_DESIGNS.map(d => `
+              <button type="button" onclick="setQbDesign('${d.id}')" class="text-left p-3 rounded-xl border-2 transition ${qbState.design === d.id ? 'border-teal-500 bg-teal-50/50' : 'border-slate-200 hover:border-slate-300'}">
+                <div class="text-xs font-black text-slate-900">${d.name}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${d.desc}</div>
+              </button>`).join('')}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="qbAnswerCheck" type="checkbox" ${qbState.includeAnswer ? 'checked' : ''} class="rounded text-teal-600">
+            정답 및 해설지 함께 생성
+          </label>
+          <button onclick="generateQbExam()" class="px-6 py-3 rounded-xl bg-[#1A365D] hover:bg-slate-800 text-white text-sm font-black shadow-md transition">
+            ✨ 시험지 생성하기
+          </button>
+        </div>
+      </div>
+
+      ${renderQbPreview()}
+    </div>`;
+}
