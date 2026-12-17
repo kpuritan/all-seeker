@@ -249,7 +249,7 @@ function renderQbPreview() {
         <span class="font-black text-slate-900 text-sm">${q.no}. <span class="text-[11px] font-semibold text-teal-700">[${q.level} · ${q.type}]</span></span>
       </div>
       <p class="text-xs sm:text-sm text-slate-800 leading-loose mb-3">${q.stem}</p>
-      ${q.image_url ? `<div class="my-3"><img src="${q.image_url}" alt="문항 그림" class="max-w-full max-h-60 rounded-lg border border-slate-200 object-contain"></div>` : ''}
+      ${q.image_url ? `<div class="my-3"><img src="${q.image_url}" alt="문항 그림" class="max-w-full max-h-60 object-contain"></div>` : ''}
       ${q.choices.length
         ? `<div class="space-y-2 pl-2 text-xs sm:text-[13px] leading-relaxed text-slate-700">${q.choices.map(c => `<div>${c}</div>`).join('')}</div>`
         : `<div class="mt-2 h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50/50"></div>`}
