@@ -118,7 +118,8 @@ async function generateQbExam() {
     let q = authState.client.from('questions').select('*').eq('subject', qbState.subject);
     if (qbState.filters.grade && qbState.filters.grade !== '전체') q = q.eq('grade', qbState.filters.grade);
     if (qbState.selectedUnits.length) {
-      const orCond = qbState.selectedUnits.map(u => `unit.ilike.%${u.replace(/단원$/, '')}%`).join(',');
+      const keys = Array.from(new Set(qbState.selectedUnits.map(u => u.split(':')[0])));
+      const orCond = keys.map(k => `unit.ilike.%${k.replace(/단원$/, '')}%`).join(',');
       q = q.or(orCond);
     } else if (qbState.filters.unit && qbState.filters.unit !== '전체') {
       q = q.ilike('unit', `%${qbState.filters.unit}%`);
@@ -168,11 +169,30 @@ function setQbFilter(key, val) {
 
 function getDynamicUnits(subject, filters) {
   const grade = filters.grade || '전체';
-  if (grade === '전체') return [];
+  const term = filters.term || '전체';
+  if (grade === '전체' || term === '전체') return [];
   if (subject === '과학' && grade === '고1') {
-    return ['1. 과학의 기초', '2. 물질과 규칙성', '3. 시스템과 상호작용', '1. 변화와 다양성', '2. 환경과 에너지', '3. 과학과 미래 사회'];
+    if (term.startsWith('1학기')) {
+      return [
+        { label: '자연의 시간·공간 규모', unitKey: '과학의 기초' },
+        { label: '기본량·단위·측정', unitKey: '과학의 기초' },
+        { label: '우주 초기 원소의 생성', unitKey: '물질과 규칙성' },
+        { label: '원소의 주기성과 결합', unitKey: '물질과 규칙성' },
+        { label: '지구 시스템과 상호작용', unitKey: '시스템과 상호작용' },
+        { label: '역학 시스템과 안전', unitKey: '시스템과 상호작용' },
+        { label: '생명 시스템과 화학 반응', unitKey: '시스템과 상호작용' }
+      ];
+    }
+    return [
+      { label: '지질 시대와 생물 진화', unitKey: '변화와 다양성' },
+      { label: '산화·환원과 산·염기', unitKey: '변화와 다양성' },
+      { label: '생물 다양성과 보전', unitKey: '변화와 다양성' },
+      { label: '생태계·지구 환경 변화', unitKey: '환경과 에너지' },
+      { label: '발전과 신재생 에너지', unitKey: '환경과 에너지' },
+      { label: '감염병·빅데이터·AI', unitKey: '과학과 미래 사회' }
+    ];
   }
-  return ['1단원', '2단원', '3단원', '4단원', '5단원'];
+  return ['1단원', '2단원', '3단원', '4단원', '5단원'].map(u => ({ label: u, unitKey: u }));
 }
 
 function setQbDesign(designId) {
@@ -319,10 +339,10 @@ function renderQuestionBank() {
               ${dynUnits.length ? `
                 <div class="flex flex-wrap gap-1.5">
                   ${dynUnits.map(opt => {
-                    const active = qbState.selectedUnits.includes(opt);
-                    return `<button type="button" onclick="toggleQbUnit('${opt}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'}">${opt}</button>`;
+                    const active = qbState.selectedUnits.includes(opt.unitKey + ':' + opt.label);
+                    return `<button type="button" onclick="toggleQbUnit('${opt.unitKey}:${opt.label}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'}">${opt.label}</button>`;
                   }).join('')}
-                </div>` : `<div class="px-3 py-2 rounded-xl border border-dashed border-slate-200 text-[11px] text-slate-400">① 학년을 먼저 선택하면 단원이 나타납니다.</div>`}
+                </div>` : `<div class="px-3 py-2 rounded-xl border border-dashed border-slate-200 text-[11px] text-slate-400">① 학년과 ② 과정/학기를 먼저 선택하면 중단원이 나타납니다.</div>`}
             </div>`;
           })() : `
             <div>
