@@ -237,11 +237,11 @@ function renderQbPreview() {
     school: 'border-2 border-slate-800 p-4 text-slate-900'
   };
   const isOneCol = qbState.columns === 1;
-  const gridCls = qbState.columns === 3
-    ? 'grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-6'
+  const gridStyle = qbState.columns === 3
+    ? 'display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;'
     : qbState.columns === 2
-      ? 'grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6'
-      : 'grid-cols-1 gap-6';
+      ? 'display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px;'
+      : 'display:grid; grid-template-columns: 1fr; gap: 24px;';
 
   const questionsHtml = qbState.generated.map(q => `
     <div class="break-inside-avoid ${isOneCol ? 'pb-12 border-b border-dashed border-slate-200' : ''}">
@@ -288,7 +288,7 @@ function renderQbPreview() {
           </div>
           <div class="text-lg sm:text-xl font-black">${qbState.title}</div>
         </div>
-        ${showQuestions ? `<div class="grid ${gridCls}">${questionsHtml}</div>` : ''}
+        ${showQuestions ? `<div style="${gridStyle}">${questionsHtml}</div>` : ''}
         ${answerHtml}
       </div>
     </div>`;
