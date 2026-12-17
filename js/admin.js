@@ -152,12 +152,12 @@ function renderAdminForm(p) {
         </div>
       </div>
 
-      <div id="af_naesin_box" class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 ${v.category === '내신기출' ? '' : 'hidden'}">
+      <div id="af_naesin_box" class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 ${v.category === 'EBS' ? 'hidden' : ''}">
         <div>
-          <label class="${label}">교과서 출판사</label>
+          <label class="${label}">교과서 출판사 (선택)</label>
           <select id="af_publisher" class="${input}">
             <option value="">선택 안 함</option>
-            ${((marketCfg(v.subject) || {}).naesin || { publishers: [] }).publishers.map(x => `<option ${v.publisher === x ? 'selected' : ''}>${x}</option>`).join('')}
+            ${Array.from(new Set([...(((marketCfg(v.subject) || {}).naesin || { publishers: [] }).publishers), '비상교육(박)', '비상교육(강)', '천재교육(박)', '천재교육(이)', '미래엔', '신사고', '창비', '해냄에듀', '지학사', '동아출판', '금성출판사', 'YBM(한)', 'YBM(박)', '능률(김)', '능률(양)'])).map(x => `<option ${v.publisher === x ? 'selected' : ''}>${x}</option>`).join('')}
           </select>
         </div>
         <div>
@@ -335,7 +335,7 @@ async function adminSaveProduct(e) {
       grade: $('af_grade').value,
       subject: $('af_subject').value,
       category: $('af_category').value || null,
-      publisher: $('af_category').value === '내신기출' ? $('af_publisher').value : '',
+      publisher: $('af_publisher').value || '',
       region: $('af_category').value === '내신기출' ? ($('af_region').value || null) : null,
       school: $('af_category').value === '내신기출' ? ($('af_school').value.trim() || null) : null,
       ebs_book: $('af_category').value === 'EBS' ? ($('af_ebs_book').value || null) : null,
