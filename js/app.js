@@ -61,8 +61,11 @@ function initApp() {
   lucide.createIcons();
 }
 
-function navigateTo(page, param = null) {
+function navigateTo(page, param = null, skipPush = false) {
   appState.currentPage = page;
+  if (!skipPush && typeof history !== 'undefined' && history.pushState) {
+    history.pushState({ page, param }, '', '');
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   if (page === 'product-detail' && param) {
@@ -76,6 +79,14 @@ function navigateTo(page, param = null) {
 
   renderApp();
 }
+
+window.addEventListener('popstate', (e) => {
+  if (e.state && e.state.page) {
+    navigateTo(e.state.page, e.state.param || null, true);
+  } else {
+    navigateTo('home', null, true);
+  }
+});
 
 function renderApp() {
   const container = document.getElementById('appContainer');
