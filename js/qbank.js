@@ -12,11 +12,11 @@ const QB_SUBJECTS = [
 ];
 
 const QB_DESIGNS = [
-  { id: 'classic', name: '① 클래식 모의고사형', desc: '전통 2단 흑백 시험지' },
-  { id: 'modern', name: '② 모던 학원형', desc: '네이비 헤더 + 깔끔 2단' },
-  { id: 'minimal', name: '③ 깔끔 미니멀형', desc: '틸 포인트 + 정돈된 레이아웃' },
-  { id: 'notebook', name: '④ 학생 풀이노트형', desc: '1단 + 넓은 풀이 여백' },
-  { id: 'school', name: '⑤ 실전 내신형', desc: '학교 시험지 스타일' }
+  { id: 'classic', name: '① 클래식 모의고사형', desc: '전통 2단 흑백 시험지', thumb: '<div class="mt-2 p-1.5 bg-white border border-slate-300 rounded text-[8px]"><div class="border-b border-slate-800 pb-0.5 mb-1 font-bold">시험지 제목</div><div class="grid grid-cols-2 gap-1"><div class="h-3 bg-slate-200 rounded-xs"></div><div class="h-3 bg-slate-200 rounded-xs"></div></div></div>' },
+  { id: 'modern', name: '② 모던 학원형', desc: '네이비 헤더 + 깔끔 2단', thumb: '<div class="mt-2 p-1.5 bg-white border border-slate-200 rounded text-[8px]"><div class="bg-[#1A365D] text-white px-1 py-0.5 rounded-xs mb-1 font-bold">학원 시험지</div><div class="grid grid-cols-2 gap-1"><div class="h-3 bg-slate-200 rounded-xs"></div><div class="h-3 bg-slate-200 rounded-xs"></div></div></div>' },
+  { id: 'minimal', name: '③ 깔끔 미니멀형', desc: '틸 포인트 + 정돈된 레이아웃', thumb: '<div class="mt-2 p-1.5 bg-white border border-slate-200 rounded text-[8px]"><div class="border-l-2 border-teal-500 pl-1 mb-1 font-bold">미니멀</div><div class="grid grid-cols-2 gap-1"><div class="h-3 bg-teal-50 rounded-xs"></div><div class="h-3 bg-teal-50 rounded-xs"></div></div></div>' },
+  { id: 'notebook', name: '④ 학생 풀이노트형', desc: '1단 + 넓은 풀이 여백', thumb: '<div class="mt-2 p-1.5 bg-amber-50/50 border border-amber-200 rounded text-[8px]"><div class="font-bold mb-1">노트형 (1단)</div><div class="h-1.5 bg-slate-200 rounded-xs mb-1"></div><div class="h-2.5 border border-dashed border-amber-300 rounded-xs"></div></div>' },
+  { id: 'school', name: '⑤ 실전 내신형', desc: '학교 시험지 스타일', thumb: '<div class="mt-2 p-1.5 bg-white border-2 border-slate-800 rounded text-[8px]"><div class="text-center border-b border-slate-400 pb-0.5 mb-1 font-bold">내신 기출</div><div class="grid grid-cols-2 gap-1"><div class="h-3 bg-slate-200 rounded-xs"></div><div class="h-3 bg-slate-200 rounded-xs"></div></div></div>' }
 ];
 
 const QB_FILTERS = {
@@ -159,6 +159,19 @@ function toggleQbUnit(unit) {
 
 function setQbFilter(key, val) {
   qbState.filters[key] = val;
+  if (key === 'grade' || key === 'term' || key === 'publisher') {
+    qbState.selectedUnits = [];
+    renderQuestionBank();
+  }
+}
+
+function getDynamicUnits(subject, filters) {
+  const grade = filters.grade || '전체';
+  if (grade === '전체') return [];
+  if (subject === '과학' && grade === '고1') {
+    return ['1. 과학의 기초', '2. 물질과 규칙성', '3. 시스템과 상호작용', '1. 변화와 다양성', '2. 환경과 에너지', '3. 과학과 미래 사회'];
+  }
+  return ['1단원', '2단원', '3단원', '4단원', '5단원'];
 }
 
 function setQbDesign(designId) {
@@ -296,16 +309,20 @@ function renderQuestionBank() {
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
         <h2 class="text-sm font-black text-slate-900 mb-3">1. 문항 조건 선택 (6가지 필터)</h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          ${filterDefs.map(f => f.key === 'unit' ? `
+          ${filterDefs.map(f => f.key === 'unit' ? (() => {
+            const dynUnits = getDynamicUnits(qbState.subject, qbState.filters);
+            return `
             <div class="col-span-2 sm:col-span-3 lg:col-span-2">
               <label class="block text-[11px] font-bold text-slate-500 mb-1">${f.label} <span class="text-teal-600">(중복 선택 가능)</span></label>
-              <div class="flex flex-wrap gap-1.5">
-                ${f.options.filter(o => o !== '전체').map(opt => {
-                  const active = qbState.selectedUnits.includes(opt);
-                  return `<button type="button" onclick="toggleQbUnit('${opt}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'}">${opt}</button>`;
-                }).join('')}
-              </div>
-            </div>` : `
+              ${dynUnits.length ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${dynUnits.map(opt => {
+                    const active = qbState.selectedUnits.includes(opt);
+                    return `<button type="button" onclick="toggleQbUnit('${opt}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'}">${opt}</button>`;
+                  }).join('')}
+                </div>` : `<div class="px-3 py-2 rounded-xl border border-dashed border-slate-200 text-[11px] text-slate-400">① 학년을 먼저 선택하면 단원이 나타납니다.</div>`}
+            </div>`;
+          })() : `
             <div>
               <label class="block text-[11px] font-bold text-slate-500 mb-1">${f.label}</label>
               <select onchange="setQbFilter('${f.key}', this.value)" class="w-full px-2.5 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
@@ -346,6 +363,7 @@ function renderQuestionBank() {
               <button type="button" onclick="setQbDesign('${d.id}')" class="text-left p-3 rounded-xl border-2 transition ${qbState.design === d.id ? 'border-teal-500 bg-teal-50/50' : 'border-slate-200 hover:border-slate-300'}">
                 <div class="text-xs font-black text-slate-900">${d.name}</div>
                 <div class="text-[11px] text-slate-500 mt-0.5">${d.desc}</div>
+                ${d.thumb}
               </button>`).join('')}
           </div>
         </div>
