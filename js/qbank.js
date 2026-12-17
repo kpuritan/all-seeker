@@ -55,7 +55,8 @@ const qbState = {
   student: '',
   title: '2026 1학기 중간고사 대비 모의평가',
   count: 10,
-  includeAnswer: true,
+  columns: 2,
+  outputMode: 'both',
   design: 'modern',
   generated: []
 };
@@ -106,12 +107,10 @@ async function generateQbExam() {
   const studentEl = document.getElementById('qbStudentInput');
   const titleEl = document.getElementById('qbTitleInput');
   const countEl = document.getElementById('qbCountSelect');
-  const ansEl = document.getElementById('qbAnswerCheck');
   if (academyEl) qbState.academy = academyEl.value.trim() || '1318 내신학원';
   if (studentEl) qbState.student = studentEl.value.trim();
   if (titleEl) qbState.title = titleEl.value.trim() || `${qbState.subject} 맞춤 시험지`;
   if (countEl) qbState.count = parseInt(countEl.value, 10) || 10;
-  if (ansEl) qbState.includeAnswer = ansEl.checked;
 
   let loaded = [];
   if (typeof authState !== 'undefined' && authState.client) {
@@ -234,8 +233,12 @@ function renderQbPreview() {
     notebook: 'bg-amber-50 border border-amber-200 p-4 rounded-xl text-slate-900',
     school: 'border-2 border-slate-800 p-4 text-slate-900'
   };
-  const isOneCol = d === 'notebook';
-  const gridCls = isOneCol ? 'grid-cols-1 gap-6' : 'grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6';
+  const isOneCol = qbState.columns === 1;
+  const gridCls = qbState.columns === 3
+    ? 'grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-6'
+    : qbState.columns === 2
+      ? 'grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6'
+      : 'grid-cols-1 gap-6';
 
   const questionsHtml = qbState.generated.map(q => `
     <div class="break-inside-avoid ${isOneCol ? 'pb-12 border-b border-dashed border-slate-200' : ''}">
@@ -250,8 +253,10 @@ function renderQbPreview() {
         : `<div class="mt-2 h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50/50"></div>`}
     </div>`).join('');
 
-  const answerHtml = qbState.includeAnswer ? `
-    <div class="mt-10 pt-6 border-t-2 border-slate-300 page-break">
+  const showQuestions = qbState.outputMode !== 'answers';
+  const showAnswers = qbState.outputMode !== 'questions';
+  const answerHtml = showAnswers ? `
+    <div class="${showQuestions ? 'mt-10 pt-6 border-t-2 border-slate-300 page-break' : ''}">
       <h4 class="font-black text-slate-900 text-sm mb-3">📌 정답 및 해설</h4>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
         ${qbState.generated.map(q => `
@@ -281,7 +286,7 @@ function renderQbPreview() {
           </div>
           <div class="text-lg sm:text-xl font-black">${qbState.title}</div>
         </div>
-        <div class="grid ${gridCls}">${questionsHtml}</div>
+        ${showQuestions ? `<div class="grid ${gridCls}">${questionsHtml}</div>` : ''}
         ${answerHtml}
       </div>
     </div>`;
@@ -390,11 +395,21 @@ function renderQuestionBank() {
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-            <input id="qbAnswerCheck" type="checkbox" ${qbState.includeAnswer ? 'checked' : ''} class="rounded text-teal-600">
-            정답 및 해설지 함께 생성
-          </label>
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-600">다단 설정:</span>
+              ${[1, 2, 3].map(c => `<button type="button" onclick="qbState.columns=${c};renderQuestionBank()" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${qbState.columns === c ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-200'}">${c}단</button>`).join('')}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-600">출력 구성:</span>
+              ${[
+                { id: 'questions', label: '문제만' },
+                { id: 'answers', label: '정답·해설만' },
+                { id: 'both', label: '문제 + 정답·해설' }
+              ].map(m => `<button type="button" onclick="qbState.outputMode='${m.id}';renderQuestionBank()" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${qbState.outputMode === m.id ? 'bg-[#1A365D] text-white border-[#1A365D]' : 'bg-white text-slate-600 border-slate-200'}">${m.label}</button>`).join('')}
+            </div>
+          </div>
           <button onclick="generateQbExam()" class="px-6 py-3 rounded-xl bg-[#1A365D] hover:bg-slate-800 text-white text-sm font-black shadow-md transition">
             ✨ 시험지 생성하기
           </button>
