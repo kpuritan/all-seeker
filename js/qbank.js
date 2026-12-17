@@ -212,7 +212,7 @@ function renderQbPreview() {
 }
 
 function renderQuestionBank() {
-  const root = document.getElementById('mainView');
+  const root = document.getElementById('appContainer');
   if (!root) return;
 
   if (!qbState.subject) {
