@@ -99,7 +99,7 @@ function buildSampleQuestions(subject, count, filters) {
   return list;
 }
 
-function generateQbExam() {
+async function generateQbExam() {
   const academyEl = document.getElementById('qbAcademyInput');
   const studentEl = document.getElementById('qbStudentInput');
   const titleEl = document.getElementById('qbTitleInput');
@@ -111,7 +111,32 @@ function generateQbExam() {
   if (countEl) qbState.count = parseInt(countEl.value, 10) || 10;
   if (ansEl) qbState.includeAnswer = ansEl.checked;
 
-  qbState.generated = buildSampleQuestions(qbState.subject, qbState.count, qbState.filters);
+  let loaded = [];
+  if (typeof authState !== 'undefined' && authState.client) {
+    let q = authState.client.from('questions').select('*').eq('subject', qbState.subject);
+    if (qbState.filters.grade && qbState.filters.grade !== '전체') q = q.eq('grade', qbState.filters.grade);
+    if (qbState.filters.unit && qbState.filters.unit !== '전체') q = q.ilike('unit', `%${qbState.filters.unit}%`);
+    if (qbState.filters.level && qbState.filters.level !== '전체') q = q.eq('level', qbState.filters.level);
+    if (qbState.filters.type && qbState.filters.type !== '전체') q = q.eq('type', qbState.filters.type);
+    const { data, error } = await q.limit(qbState.count);
+    if (!error && data && data.length) {
+      loaded = data.map((row, idx) => ({
+        no: idx + 1,
+        subject: row.subject,
+        grade: row.grade,
+        unit: row.unit || '',
+        level: row.level || '중',
+        type: row.type || '객관식',
+        source: row.source_file ? row.source_file.replace(/\.pdf$/i, '') : '기출 DB',
+        stem: row.stem,
+        choices: Array.isArray(row.choices) ? row.choices : [],
+        answer: row.answer || '',
+        explanation: row.explanation || ''
+      }));
+    }
+  }
+
+  qbState.generated = loaded.length ? loaded : buildSampleQuestions(qbState.subject, qbState.count, qbState.filters);
   renderQuestionBank();
   const preview = document.getElementById('qbPreviewSection');
   if (preview) preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
