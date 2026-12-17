@@ -26,7 +26,8 @@ const MARKET_CONFIG = {
       region: true,
       school: true
     },
-    ebs: { books: ['수능특강'], parts: ['문학', '독서', '화법과 언어'] }
+    ebs: { books: ['수능특강'], parts: ['문학', '독서', '화법과 언어'] },
+    academy: true
   },
   '영어': {
     icon: '📗',
@@ -37,7 +38,8 @@ const MARKET_CONFIG = {
       region: true,
       school: true
     },
-    ebs: { books: ['수능특강'], parts: [] }
+    ebs: { books: ['수능특강'], parts: [] },
+    academy: true
   },
   '수학': {
     icon: '📙',
@@ -48,7 +50,8 @@ const MARKET_CONFIG = {
       region: true,
       school: true
     },
-    ebs: { books: ['수능특강'], parts: [] }
+    ebs: { books: ['수능특강'], parts: [] },
+    academy: true
   },
   '과학': {
     icon: '📕',
@@ -372,6 +375,13 @@ function mkSidebar(subject, cfg, m) {
       });
     }
   }
+  if (cfg.academy) {
+    html += mkSideItem('사관학교 · 경찰대학 자료', m.section === 'academy' && !m.part, `mkGo({subject:${s}, section:'academy'})`, 0);
+    if (m.section === 'academy') {
+      html += mkSideItem('사관학교 (육사·해사·공사·국간사)', m.part === '사관학교', `mkGo({subject:${s}, section:'academy', part:'사관학교'})`, 1);
+      html += mkSideItem('경찰대학', m.part === '경찰대학', `mkGo({subject:${s}, section:'academy', part:'경찰대학'})`, 1);
+    }
+  }
   return `<aside class="bg-white rounded-2xl border border-slate-200 p-3 lg:sticky lg:top-28 space-y-0.5">${html}</aside>`;
 }
 
@@ -467,6 +477,7 @@ function renderMarketPage() {
     if (cfg.grades.length) folders.push(mkFolder('과정/학년', cfg.grades.join(' · '), mkItems({ subject }).filter(p => cfg.grades.includes(p.grade)).length, `mkGo({subject:${sq}, section:'grade'})`, '🎓'));
     if (cfg.naesin) folders.push(mkFolder('학교 내신 기출자료', '학년 · 출판사 · 지역/학교로 찾기', mkItems({ subject, category: '내신기출' }).length, `mkGo({subject:${sq}, section:'naesin'})`, '🏫'));
     if (cfg.ebs && cfg.ebs.books.length) folders.push(mkFolder('EBS 자료', cfg.ebs.books.map(b => 'EBS ' + b).join(' · '), mkItems({ subject, category: 'EBS' }).length, `mkGo({subject:${sq}, section:'ebs'})`, '📺'));
+    if (cfg.academy) folders.push(mkFolder('사관학교 · 경찰대학 자료', '사관학교(육사·해사·공사·국간사) · 경찰대학', mkItems({ subject, category: '사관학교·경찰대' }).length, `mkGo({subject:${sq}, section:'academy'})`, '🎖️'));
     const all = mkItems({ subject });
     main = `
       ${mkCrumbs(crumbs.slice(0, 1).concat([{ label: subject }]))}
@@ -576,6 +587,47 @@ function renderMarketPage() {
         ${mkSortBar(list.length)}
         ${mkGrid(list)}`;
     }
+  } else if (m.section === 'academy') {
+    crumbs.push({ label: '사관학교 · 경찰대학 자료', go: `mkGo({subject:${sq}, section:'academy'})` });
+    if (!m.part) {
+      const all = mkItems({ subject, category: '사관학교·경찰대' });
+      const milCnt = mkItems({ subject, category: '사관학교·경찰대', part: '사관학교' }).length;
+      const polCnt = mkItems({ subject, category: '사관학교·경찰대', part: '경찰대학' }).length;
+      main = `
+        ${mkCrumbs(crumbs.slice(0, 2).concat([{ label: '사관학교 · 경찰대학 자료' }]))}
+        ${mkTitle('사관학교 · 경찰대학 자료', '원하는 구분을 선택하세요.')}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-10">
+          <button onclick="mkGo({subject:${sq}, section:'academy', part:'사관학교'})"
+            class="text-left p-8 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/40 shadow-xs hover:shadow-md transition group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">🎖️</span>
+              <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">${milCnt}개</span>
+            </div>
+            <div class="text-xl font-black text-slate-900 group-hover:text-teal-700">사관학교</div>
+            <div class="text-sm font-semibold text-slate-500 mt-1">(육사·해사·공사·국간사)</div>
+          </button>
+          <button onclick="mkGo({subject:${sq}, section:'academy', part:'경찰대학'})"
+            class="text-left p-8 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/40 shadow-xs hover:shadow-md transition group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">🚓</span>
+              <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">${polCnt}개</span>
+            </div>
+            <div class="text-xl font-black text-slate-900 group-hover:text-teal-700">경찰대학</div>
+            <div class="text-sm font-semibold text-slate-500 mt-1">기출 · 변형 · 대비 자료</div>
+          </button>
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">사관학교 · 경찰대학 전체 자료</h3>
+        ${mkSortBar(all.length)}
+        ${mkGrid(all)}`;
+    } else {
+      const list = mkItems({ subject, category: '사관학교·경찰대', part: m.part });
+      const subLabel = m.part === '사관학교' ? '사관학교 (육사·해사·공사·국간사)' : '경찰대학';
+      main = `
+        ${mkCrumbs(crumbs.concat([{ label: subLabel }]))}
+        ${mkTitle(subLabel, `${subject} ${m.part} 자료입니다.`)}
+        ${mkSortBar(list.length)}
+        ${mkGrid(list)}`;
+    }
   } else if (m.section === 'naesin') {
     const list = mkItems({ subject, category: '내신기출', nGrade: m.nGrade, nPub: m.nPub, nRegion: m.nRegion, nSchool: m.nSchool });
     main = `
@@ -611,6 +663,47 @@ function renderMarketPage() {
       main = `
         ${mkCrumbs(m.part ? crumbs.concat([bookCrumb, { label: m.part }]) : crumbs.concat([{ label: 'EBS ' + m.book }]))}
         ${mkTitle(`EBS ${m.book}${m.part ? ' · ' + m.part : ''}`, '')}
+        ${mkSortBar(list.length)}
+        ${mkGrid(list)}`;
+    }
+  } else if (m.section === 'academy') {
+    crumbs.push({ label: '사관학교 · 경찰대학 자료', go: `mkGo({subject:${sq}, section:'academy'})` });
+    if (!m.part) {
+      const all = mkItems({ subject, category: '사관학교·경찰대' });
+      const milCnt = mkItems({ subject, category: '사관학교·경찰대', part: '사관학교' }).length;
+      const polCnt = mkItems({ subject, category: '사관학교·경찰대', part: '경찰대학' }).length;
+      main = `
+        ${mkCrumbs(crumbs.slice(0, 2).concat([{ label: '사관학교 · 경찰대학 자료' }]))}
+        ${mkTitle('사관학교 · 경찰대학 자료', '원하는 구분을 선택하세요.')}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-10">
+          <button onclick="mkGo({subject:${sq}, section:'academy', part:'사관학교'})"
+            class="text-left p-8 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/40 shadow-xs hover:shadow-md transition group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">🎖️</span>
+              <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">${milCnt}개</span>
+            </div>
+            <div class="text-xl font-black text-slate-900 group-hover:text-teal-700">사관학교</div>
+            <div class="text-sm font-semibold text-slate-500 mt-1">(육사·해사·공사·국간사)</div>
+          </button>
+          <button onclick="mkGo({subject:${sq}, section:'academy', part:'경찰대학'})"
+            class="text-left p-8 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/40 shadow-xs hover:shadow-md transition group">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">🚓</span>
+              <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">${polCnt}개</span>
+            </div>
+            <div class="text-xl font-black text-slate-900 group-hover:text-teal-700">경찰대학</div>
+            <div class="text-sm font-semibold text-slate-500 mt-1">기출 · 변형 · 대비 자료</div>
+          </button>
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">사관학교 · 경찰대학 전체 자료</h3>
+        ${mkSortBar(all.length)}
+        ${mkGrid(all)}`;
+    } else {
+      const list = mkItems({ subject, category: '사관학교·경찰대', part: m.part });
+      const subLabel = m.part === '사관학교' ? '사관학교 (육사·해사·공사·국간사)' : '경찰대학';
+      main = `
+        ${mkCrumbs(crumbs.concat([{ label: subLabel }]))}
+        ${mkTitle(subLabel, `${subject} ${m.part} 자료입니다.`)}
         ${mkSortBar(list.length)}
         ${mkGrid(list)}`;
     }
