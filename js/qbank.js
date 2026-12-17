@@ -66,6 +66,9 @@ function openQuestionBank(subject = null) {
   qbState.filters = {};
   qbState.selectedUnits = [];
   qbState.generated = [];
+  if (typeof history !== 'undefined' && history.pushState) {
+    history.pushState({ qbank: true, subject }, '', subject ? `#qbank/${encodeURIComponent(subject)}` : '#qbank');
+  }
   renderQuestionBank();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

@@ -57,14 +57,25 @@ function initApp() {
     }
   }
 
-  navigateTo('home');
+  const h = window.location.hash.replace(/^#/, '');
+  if (h.startsWith('qbank') && typeof openQuestionBank === 'function') {
+    const subj = h.split('/')[1] ? decodeURIComponent(h.split('/')[1]) : null;
+    openQuestionBank(subj);
+  } else if (h.startsWith('product-detail/')) {
+    navigateTo('product-detail', h.split('/')[1], true);
+  } else if (h && ['market', 'admin', 'mypage', 'pass-teacher'].includes(h)) {
+    navigateTo(h, null, true);
+  } else {
+    navigateTo('home', null, true);
+  }
   lucide.createIcons();
 }
 
 function navigateTo(page, param = null, skipPush = false) {
   appState.currentPage = page;
   if (!skipPush && typeof history !== 'undefined' && history.pushState) {
-    history.pushState({ page, param }, '', '');
+    const hash = page === 'home' ? '#home' : (param ? `#${page}/${encodeURIComponent(param)}` : `#${page}`);
+    history.pushState({ page, param }, '', hash);
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
