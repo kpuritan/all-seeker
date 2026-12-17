@@ -135,8 +135,9 @@ function printQbExam() {
     return;
   }
   win.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${qbState.title}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"><\/script>
-    <style>@media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .page-break { page-break-before: always; } }</style>
+    <style>body { font-family: 'Nanum Gothic', sans-serif; } @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .page-break { page-break-before: always; } }</style>
     </head><body class="bg-white p-6">${area.innerHTML}<script>setTimeout(()=>window.print(), 400);<\/script></body></html>`);
   win.document.close();
 }
@@ -197,7 +198,7 @@ function renderQbPreview() {
           🖨️ 인쇄 / PDF 저장
         </button>
       </div>
-      <div id="qbPrintArea">
+      <div id="qbPrintArea" style="font-family: 'Nanum Gothic', '나눔고딕', sans-serif;">
         <div class="${headerStyles[d] || headerStyles.modern} mb-6">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs opacity-80 mb-1">
             <span class="font-bold">${qbState.academy}</span>
