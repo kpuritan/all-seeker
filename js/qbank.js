@@ -138,7 +138,8 @@ async function generateQbExam() {
         stem: row.stem,
         choices: Array.isArray(row.choices) ? row.choices : [],
         answer: row.answer || '',
-        explanation: row.explanation || ''
+        explanation: row.explanation || '',
+        image_url: row.image_url || ''
       }));
     }
   }
@@ -223,6 +224,7 @@ function renderQbPreview() {
         <span class="text-[10px] text-slate-400">${q.source}</span>
       </div>
       <p class="text-xs sm:text-sm text-slate-800 leading-loose mb-3">${q.stem}</p>
+      ${q.image_url ? `<div class="my-3"><img src="${q.image_url}" alt="문항 그림" class="max-w-full max-h-60 rounded-lg border border-slate-200 object-contain"></div>` : ''}
       ${q.choices.length
         ? `<div class="space-y-2 pl-2 text-xs sm:text-[13px] leading-relaxed text-slate-700">${q.choices.map(c => `<div>${c}</div>`).join('')}</div>`
         : `<div class="mt-2 h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50/50"></div>`}
