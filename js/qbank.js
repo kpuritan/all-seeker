@@ -50,6 +50,7 @@ const QB_DEFAULT_FILTERS = [
 const qbState = {
   subject: null,
   filters: {},
+  selectedUnits: [],
   academy: '1318 내신학원',
   student: '',
   title: '2026 1학기 중간고사 대비 모의평가',
@@ -62,6 +63,7 @@ const qbState = {
 function openQuestionBank(subject = null) {
   qbState.subject = subject;
   qbState.filters = {};
+  qbState.selectedUnits = [];
   qbState.generated = [];
   renderQuestionBank();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -115,7 +117,12 @@ async function generateQbExam() {
   if (typeof authState !== 'undefined' && authState.client) {
     let q = authState.client.from('questions').select('*').eq('subject', qbState.subject);
     if (qbState.filters.grade && qbState.filters.grade !== '전체') q = q.eq('grade', qbState.filters.grade);
-    if (qbState.filters.unit && qbState.filters.unit !== '전체') q = q.ilike('unit', `%${qbState.filters.unit}%`);
+    if (qbState.selectedUnits.length) {
+      const orCond = qbState.selectedUnits.map(u => `unit.ilike.%${u.replace(/단원$/, '')}%`).join(',');
+      q = q.or(orCond);
+    } else if (qbState.filters.unit && qbState.filters.unit !== '전체') {
+      q = q.ilike('unit', `%${qbState.filters.unit}%`);
+    }
     if (qbState.filters.level && qbState.filters.level !== '전체') q = q.eq('level', qbState.filters.level);
     if (qbState.filters.type && qbState.filters.type !== '전체') q = q.eq('type', qbState.filters.type);
     const { data, error } = await q.limit(qbState.count);
@@ -140,6 +147,14 @@ async function generateQbExam() {
   renderQuestionBank();
   const preview = document.getElementById('qbPreviewSection');
   if (preview) preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => printQbExam(), 250);
+}
+
+function toggleQbUnit(unit) {
+  const idx = qbState.selectedUnits.indexOf(unit);
+  if (idx >= 0) qbState.selectedUnits.splice(idx, 1);
+  else qbState.selectedUnits.push(unit);
+  renderQuestionBank();
 }
 
 function setQbFilter(key, val) {
@@ -194,9 +209,9 @@ function renderQbPreview() {
         <span class="font-black text-slate-900 text-sm">${q.no}. <span class="text-[11px] font-semibold text-teal-700">[${q.level} · ${q.type}]</span></span>
         <span class="text-[10px] text-slate-400">${q.source}</span>
       </div>
-      <p class="text-xs sm:text-sm text-slate-800 leading-relaxed mb-2">${q.stem}</p>
+      <p class="text-xs sm:text-sm text-slate-800 leading-loose mb-3">${q.stem}</p>
       ${q.choices.length
-        ? `<div class="space-y-1 pl-2 text-xs text-slate-700">${q.choices.map(c => `<div>${c}</div>`).join('')}</div>`
+        ? `<div class="space-y-2 pl-2 text-xs sm:text-[13px] leading-relaxed text-slate-700">${q.choices.map(c => `<div>${c}</div>`).join('')}</div>`
         : `<div class="mt-2 h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50/50"></div>`}
     </div>`).join('');
 
@@ -281,7 +296,16 @@ function renderQuestionBank() {
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
         <h2 class="text-sm font-black text-slate-900 mb-3">1. 문항 조건 선택 (6가지 필터)</h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          ${filterDefs.map(f => `
+          ${filterDefs.map(f => f.key === 'unit' ? `
+            <div class="col-span-2 sm:col-span-3 lg:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">${f.label} <span class="text-teal-600">(중복 선택 가능)</span></label>
+              <div class="flex flex-wrap gap-1.5">
+                ${f.options.filter(o => o !== '전체').map(opt => {
+                  const active = qbState.selectedUnits.includes(opt);
+                  return `<button type="button" onclick="toggleQbUnit('${opt}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'}">${opt}</button>`;
+                }).join('')}
+              </div>
+            </div>` : `
             <div>
               <label class="block text-[11px] font-bold text-slate-500 mb-1">${f.label}</label>
               <select onchange="setQbFilter('${f.key}', this.value)" class="w-full px-2.5 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
