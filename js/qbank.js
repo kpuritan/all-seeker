@@ -247,7 +247,6 @@ function renderQbPreview() {
     <div class="break-inside-avoid ${isOneCol ? 'pb-12 border-b border-dashed border-slate-200' : ''}">
       <div class="flex items-center justify-between gap-2 mb-1">
         <span class="font-black text-slate-900 text-sm">${q.no}. <span class="text-[11px] font-semibold text-teal-700">[${q.level} · ${q.type}]</span></span>
-        <span class="text-[10px] text-slate-400">${q.source}</span>
       </div>
       <p class="text-xs sm:text-sm text-slate-800 leading-loose mb-3">${q.stem}</p>
       ${q.image_url ? `<div class="my-3"><img src="${q.image_url}" alt="문항 그림" class="max-w-full max-h-60 rounded-lg border border-slate-200 object-contain"></div>` : ''}
