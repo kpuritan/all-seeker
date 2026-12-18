@@ -64,6 +64,57 @@ const MARKET_CONFIG = {
     },
     ebs: { books: ['수능특강'], parts: [] }
   },
+  '통합과학': {
+    icon: '📕',
+    grades: ['고1'],
+    naesin: {
+      grades: ['고1'],
+      publishers: ['비상교육', '천재교육', '미래엔', '동아출판', '지학사', '좋은책신사고'],
+      region: true,
+      school: true
+    },
+    ebs: null
+  },
+  '중등과학': {
+    icon: '🔬',
+    grades: ['중1', '중2', '중3'],
+    naesin: {
+      grades: ['중1', '중2', '중3'],
+      publishers: ['비상교육', '천재교육', '미래엔', '동아출판', '지학사'],
+      region: true,
+      school: true
+    },
+    ebs: null
+  },
+  '통합사회': {
+    icon: '📒',
+    grades: ['고1'],
+    naesin: {
+      grades: ['고1'],
+      publishers: ['비상교육', '천재교육', '미래엔', '동아출판', '지학사', '금성출판사'],
+      region: true,
+      school: true
+    },
+    ebs: null
+  },
+  '중등사회': {
+    icon: '🌍',
+    grades: ['중1', '중2', '중3'],
+    naesin: {
+      grades: ['중1', '중2', '중3'],
+      publishers: ['비상교육', '천재교육', '미래엔', '동아출판', '지학사'],
+      region: true,
+      school: true
+    },
+    ebs: null
+  },
+  '사관학교·경찰대학': {
+    icon: '🎖️',
+    grades: [],
+    naesin: null,
+    ebs: null,
+    academy: true
+  },
   '사회': {
     icon: '📒',
     grades: ['중1', '중2', '중3', '고1', '고2', '고3'],
