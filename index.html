@@ -18,6 +18,9 @@
               royal: '#1E40AF',      // Royal Blue
               teal: '#0D9488',       // Teal point
               sky: '#0284C7',        // Sky Blue point
+              cyan: '#00B0E1',       // Visang Cyan point
+              cyanDark: '#0095C2',   // Visang Cyan hover
+              cyanSoft: '#E8F9FD',   // Soft Cyan decoration
               lightBg: '#F8FAFC',    // Soft Gray background
               cardBg: '#FFFFFF',
               dark: '#0F172A'
@@ -28,8 +31,8 @@
     }
   </script>
 
-  <!-- Google Font & Pretendard -->
-  <link rel="stylesheet" href="./css/custom.css">
+  <!-- Google Font & SUIT / Pretendard -->
+  <link rel="stylesheet" href="./css/custom.css?v=20261221">
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -37,184 +40,189 @@
   <!-- Chart.js for Dashboard Settlement Graph -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body class="bg-[#F8FAFC] text-slate-800 flex flex-col min-h-screen antialiased selection:bg-teal-500 selection:text-white">
+<body class="bg-white text-[#222222] flex flex-col min-h-screen antialiased selection:bg-[#00B0E1] selection:text-white">
 
   <!-- ========================================================
-       TOP UTILITY BAR (Mode Toggle & Quick Links)
+       HEADER (비상교재 스타일 2단 화이트 에디토리얼 구조)
        ======================================================== -->
-  <!-- ========================================================
-       TOP MAIN HEADER (Brand, Teacher/Student Mode, Search, Auth)
-       ======================================================== -->
-  <header class="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-xs transition-all">
-    <!-- ROW 1: Logo, Mode Toggle, Promo Banner, Search Bar, Auth Buttons -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
-      
-      <!-- Left: Brand Logo & Teacher/Student Switch & Cash Promo -->
-      <div class="flex items-center gap-3 sm:gap-4 shrink-0">
-        <!-- Logo -->
-        <a href="javascript:void(0)" onclick="navigateTo('home')" class="flex items-center gap-2 group">
-          <img src="로고.png" alt="1318내신닷컴 로고" class="h-8 sm:h-9 w-auto object-contain rounded-lg group-hover:scale-105 transition">
-          <div class="flex flex-col">
-            <span class="text-xl font-black tracking-tight text-[#1A365D] flex items-center">
-              1318<span class="text-teal-600">내신닷컴</span>
-              <span class="ml-1 text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">Market</span>
-            </span>
-          </div>
-        </a>
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#EEF2F3] transition-all">
+    <!-- ROW 1: Top Utility Bar (Mode Toggle, Promo, Pass/Cash Links, Auth) -->
+    <div class="border-b border-[#EEF2F3] bg-white">
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-between gap-2 text-xs">
 
-        <!-- Teacher / Student Mode Segment Toggle -->
-        <div class="inline-flex p-0.5 bg-slate-100 rounded-full border border-slate-200 text-xs shadow-inner" id="modeSwitchContainer">
-          <button id="btnTeacherMode" onclick="switchUserMode('teacher')" class="px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-900 shadow-xs transition-all">
-            선생님
-          </button>
-          <button id="btnStudentMode" onclick="switchUserMode('student')" class="px-3 py-1 rounded-full text-xs font-medium text-slate-500 hover:text-slate-900 transition-all">
-            학생
-          </button>
-        </div>
+        <!-- Left: Brand Family Label, Teacher/Student Mode Toggle, Cash Promo -->
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <a href="javascript:void(0)" onclick="navigateTo('home')" class="hidden sm:inline-flex items-center gap-1 font-extrabold text-[#00B0E1] shrink-0">
+            1318내신닷컴
+          </a>
+          <span class="hidden sm:inline-block w-px h-2.5 bg-[#E0E5E6]"></span>
 
-        <!-- Cash Promo Badge -->
-        <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium cursor-pointer hover:bg-amber-100/80 transition" onclick="openCashModal()">
-          <span class="text-sm">🪙</span>
-          <span><strong class="text-amber-800 font-bold">1318 캐시</strong> 이용하면 모든 자료 20% 할인</span>
-        </div>
-      </div>
-
-      <!-- Right: Search Bar & Auth / Quick Actions -->
-      <div class="flex items-center gap-2 sm:gap-4">
-        <!-- Integrated Search Bar -->
-        <form onsubmit="handleGlobalSearch(event)" class="relative hidden md:flex items-center">
-          <div class="flex items-center bg-slate-100/80 hover:bg-slate-100 border border-slate-300 rounded-full overflow-hidden transition focus-within:ring-2 focus-within:ring-slate-800 focus-within:border-slate-800 focus-within:bg-white shadow-inner">
-            <!-- Subject Select -->
-            <select id="searchSubjectSelect" onchange="onSearchSubjectChange(this.value)" class="bg-transparent pl-3 pr-1 py-1.5 text-xs font-bold text-slate-700 outline-none border-r border-slate-200 cursor-pointer">
-              <option value="">전체 과목</option>
-              <option value="국어">국어</option>
-              <option value="영어">영어</option>
-              <option value="수학">수학</option>
-              <option value="과학">과학</option>
-              <option value="사회">사회</option>
-              <option value="한국사">한국사</option>
-            </select>
-            <!-- Search Text Input -->
-            <input 
-              type="text" 
-              id="globalSearchInput" 
-              placeholder="'9월 모의고사'를 검색해 보세요" 
-              class="w-44 sm:w-56 lg:w-64 px-3 py-1.5 bg-transparent text-xs text-slate-800 placeholder-slate-400 outline-none"
-            >
-            <!-- Search Button -->
-            <button type="submit" class="pr-3 pl-1 text-slate-500 hover:text-slate-900 transition">
-              <i data-lucide="search" class="w-4 h-4"></i>
+          <!-- Teacher / Student Mode Segment Toggle -->
+          <div class="inline-flex p-0.5 bg-[#F4F6F8] rounded-full border border-[#E0E5E6] text-[11px] shrink-0" id="modeSwitchContainer">
+            <button id="btnTeacherMode" onclick="switchUserMode('teacher')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#00B0E1] text-white shadow-xs transition-all">
+              선생님
+            </button>
+            <button id="btnStudentMode" onclick="switchUserMode('student')" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-[#515B5E] hover:text-[#222222] transition-all">
+              학생
             </button>
           </div>
-        </form>
 
+          <span class="hidden xl:inline-block w-px h-2.5 bg-[#E0E5E6]"></span>
+          <button onclick="openCashModal()" class="hidden xl:inline-flex items-center gap-1 text-[#515B5E] hover:text-[#00B0E1] font-medium transition truncate">
+            <span>🪙</span>
+            <span><strong class="text-[#222222] font-bold">1318 캐시</strong> 전 자료 20% 할인</span>
+          </button>
+          <span class="hidden xl:inline-block w-px h-2.5 bg-[#E0E5E6]"></span>
+          <button onclick="openChasaPassModal()" class="hidden xl:inline-flex items-center gap-1 text-[#515B5E] hover:text-[#00B0E1] font-medium transition shrink-0">
+            <span>이용권 구매</span>
+          </button>
+        </div>
+
+        <!-- Center/Right: Integrated Search Pill + Auth & Cash Recharge -->
+        <div class="flex items-center gap-2.5 sm:gap-3 text-[#758185] font-medium shrink-0 whitespace-nowrap">
+          <!-- Integrated Search Bar (Moved to Row 1 so all 9 subject tabs have generous space!) -->
+          <form onsubmit="handleGlobalSearch(event)" class="relative hidden md:flex items-center mr-1">
+            <div class="flex items-center bg-[#F6F8F9] hover:bg-[#F0F4F6] border border-[#E0E5E6] rounded-full overflow-hidden transition focus-within:ring-2 focus-within:ring-[#00B0E1]/40 focus-within:border-[#00B0E1] focus-within:bg-white">
+              <select id="searchSubjectSelect" onchange="onSearchSubjectChange(this.value)" class="bg-transparent pl-2.5 pr-1 py-1 text-[11px] font-bold text-[#515B5E] outline-none border-r border-[#E0E5E6] cursor-pointer">
+                <option value="">전체</option>
+                <option value="국어">국어</option>
+                <option value="영어">영어</option>
+                <option value="수학">수학</option>
+                <option value="과학">과학</option>
+                <option value="사회">사회</option>
+                <option value="한국사">한국사</option>
+              </select>
+              <input
+                type="text"
+                id="globalSearchInput"
+                placeholder="과목·단원·출판사 검색"
+                class="w-36 lg:w-48 px-2.5 py-1 bg-transparent text-[11px] text-[#222222] placeholder-[#98A3A7] outline-none"
+              >
+              <button type="submit" class="pr-2.5 pl-1 text-[#515B5E] hover:text-[#00B0E1] transition" title="검색">
+                <i data-lucide="search" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </form>
+
+          <div id="authLoggedIn" class="hidden items-center gap-2 shrink-0 whitespace-nowrap">
+            <span id="authUserName" class="text-[11px] font-bold text-[#222222]"></span>
+            <button id="adminMenuBtn" onclick="navigateTo('admin')" class="hidden px-2.5 py-0.5 rounded-full bg-[#1A365D] hover:bg-slate-800 text-white text-[11px] font-bold transition">관리자</button>
+            <button onclick="signOutUser()" class="text-[11px] text-[#758185] hover:text-[#222222] font-semibold transition">로그아웃</button>
+          </div>
+          <div id="authLoggedOut" class="flex items-center gap-2.5">
+            <button onclick="toggleAuthModal(true, 'login')" class="text-[12px] text-[#515B5E] hover:text-[#00B0E1] font-semibold transition" id="authBtnTop">
+              로그인
+            </button>
+            <span class="w-px h-2.5 bg-[#E0E5E6]"></span>
+            <button onclick="toggleAuthModal(true, 'register')" class="text-[12px] text-[#00B0E1] hover:text-[#0095C2] font-bold transition">
+              회원가입
+            </button>
+          </div>
+          <span class="hidden sm:inline-block w-px h-2.5 bg-[#E0E5E6]"></span>
+          <button onclick="openCashModal()" class="hidden sm:inline-flex items-center gap-1 text-[12px] text-[#515B5E] hover:text-[#00B0E1] font-medium transition">
+            <span>캐시 충전</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ROW 2: Main GNB (Logo, 9 Subject Tabs, Search Pill, Cart, Pass, Question Bank) -->
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 lg:py-0 lg:h-[72px] flex items-center justify-between gap-3">
+
+      <!-- Left: Logo -->
+      <a href="javascript:void(0)" onclick="navigateTo('home')" class="flex items-center gap-2 shrink-0 group">
+        <img src="로고.png" alt="1318내신닷컴 로고" class="h-8 sm:h-9 w-auto object-contain rounded-lg group-hover:scale-105 transition">
+        <div class="flex items-center gap-1.5">
+          <span class="text-lg sm:text-[19px] font-black tracking-tight text-[#1A365D] flex items-center">
+            1318<span class="text-[#00B0E1]">내신닷컴</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- Center: 9 Subject Tabs (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-1.5 xl:gap-3 h-full">
+        <button onclick="selectSubjectTab('국어')" id="tab_sub_국어" class="subject-tab-btn px-2 xl:px-2.5 h-full flex items-center text-[13px] xl:text-[14px] font-bold text-[#222222] hover:text-[#00B0E1] border-b-2 border-transparent transition whitespace-nowrap shrink-0">
+          국어
+        </button>
+        <button onclick="selectSubjectTab('영어')" id="tab_sub_영어" class="subject-tab-btn px-2 xl:px-2.5 h-full flex items-center text-[13px] xl:text-[14px] font-bold text-[#222222] hover:text-[#00B0E1] border-b-2 border-transparent transition whitespace-nowrap shrink-0">
+          영어
+        </button>
+        <button onclick="selectSubjectTab('수학')" id="tab_sub_수학" class="subject-tab-btn px-2 xl:px-2.5 h-full flex items-center text-[13px] xl:text-[14px] font-bold text-[#222222] hover:text-[#00B0E1] border-b-2 border-transparent transition whitespace-nowrap shrink-0">
+          수학
+        </button>
+        <button onclick="selectSubjectTab('통합과학')" id="tab_sub_통합과학" class="subject-tab-btn px-2 xl:px-2.5 h-full flex items-center text-[13px] xl:text-[14px] font-bold text-[#222222] hover:text-[#00B0E1] border-b-2 border-transparent transition whitespace-nowrap shrink-0">
+          통합과학
+        </button>
+        <button onclick="selectSubjectTab('통합사회')" id="tab_sub_통합사회" class="subject-tab-btn px-2 xl:px-2.5 h-full flex items-center text-[13px] xl:text-[14px] font-bold text-[#222222] hover:text-[#00B0E1] border-b-2 border-transparent transition whitespace-nowrap shrink-0">
+          통합사회
+        </button>
+        <button onclick="selectSubjectTab('중등과학')" id="tab_sub_중등과학" class="subject-tab-btn px-2 xl:px-2.5 h-full flex items-center text-[13px] xl:text-[14px] font-bold text-[#222222] hover:text-[#00B0E1] border-b-2 border-transparent transition whitespace-nowrap shrink-0">
+          중등과학
+        </button>
+        <button onclick="selectSubjectTab('중등사회')" id="tab_sub_중등사회" class="subject-tab-btn px-2 xl:px-2.5 h-full flex items-center text-[13px] xl:text-[14px] font-bold text-[#222222] hover:text-[#00B0E1] border-b-2 border-transparent transition whitespace-nowrap shrink-0">
+          중등사회
+        </button>
+        <button onclick="selectSubjectTab('한국사')" id="tab_sub_한국사" class="subject-tab-btn px-2 xl:px-2.5 h-full flex items-center text-[13px] xl:text-[14px] font-bold text-[#222222] hover:text-[#00B0E1] border-b-2 border-transparent transition whitespace-nowrap shrink-0">
+          한국사
+        </button>
+        <button onclick="selectSubjectTab('사관학교·경찰대학')" id="tab_sub_사관학교·경찰대학" class="subject-tab-btn px-2 xl:px-2.5 h-full flex items-center text-[13px] xl:text-[14px] font-bold text-[#222222] hover:text-[#00B0E1] border-b-2 border-transparent transition whitespace-nowrap shrink-0">
+          사관학교·경찰대학
+        </button>
+      </nav>
+
+      <!-- Right: Cart, Pass & Question Bank CTA -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <!-- Mobile search toggle button -->
-        <button onclick="focusMobileSearch()" class="p-2 text-slate-600 hover:text-slate-900 md:hidden">
+        <button onclick="focusMobileSearch()" class="p-2 text-[#515B5E] hover:text-[#00B0E1] md:hidden rounded-full hover:bg-[#F4F6F8]">
           <i data-lucide="search" class="w-5 h-5"></i>
         </button>
 
         <!-- Cart Icon -->
-        <button onclick="toggleCartDrawer(true)" class="relative p-2 text-slate-600 hover:text-slate-900 transition rounded-lg hover:bg-slate-100" title="장바구니">
+        <button onclick="toggleCartDrawer(true)" class="relative p-2 text-[#222222] hover:text-[#00B0E1] transition rounded-full hover:bg-[#EEFBFE]" title="장바구니">
           <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-          <span id="cartCountBadge" class="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow">
+          <span id="cartCountBadge" class="absolute top-0.5 right-0.5 bg-[#F65C5C] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
             0
           </span>
         </button>
 
-        <!-- Auth Buttons -->
-        <div id="authLoggedIn" class="hidden items-center gap-2 shrink-0 whitespace-nowrap">
-          <span id="authUserName" class="text-xs font-bold text-slate-700"></span>
-          <button id="adminMenuBtn" onclick="navigateTo('admin')" class="hidden px-3 py-1.5 rounded-lg bg-[#1A365D] hover:bg-slate-800 text-white text-xs font-bold transition">관리자 페이지</button>
-          <button onclick="signOutUser()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">로그아웃</button>
-        </div>
-        <div id="authLoggedOut" class="flex items-center gap-1.5">
-          <button onclick="toggleAuthModal(true, 'login')" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition" id="authBtnTop">
-            로그인
-          </button>
-          <button onclick="toggleAuthModal(true, 'register')" class="px-3.5 py-1.5 rounded-lg bg-[#5B50E5] hover:bg-[#4E44CE] text-white text-xs font-bold transition shadow-xs">
-            회원가입
-          </button>
-        </div>
+        <!-- Pass & Question Bank Pills -->
+        <button onclick="openPassTeacher()" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F65C5C] hover:bg-[#E04A4A] text-white text-xs font-extrabold shadow-xs transition whitespace-nowrap">
+          <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+          <span>1318 패스</span>
+        </button>
+        <button onclick="openQuestionBank()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#00B0E1] hover:bg-[#0095C2] text-white text-xs font-extrabold shadow-xs transition whitespace-nowrap">
+          <span>📝 문제은행</span>
+        </button>
       </div>
-
     </div>
 
-    <!-- ROW 2: Horizontal Category Bar (Category, Subjects, ChasaPass, Expert, Pass Purchase, Cash) -->
-    <div class="border-t border-slate-200 bg-white">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs sm:text-sm">
-        
-        <!-- Left: Category Button & Listed Subjects & Submenus -->
-        <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-1">
-          
-          <!-- Subject Tabs (Horizontal Array) -->
-          <button onclick="selectSubjectTab('국어')" id="tab_sub_국어" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
-            국어
-          </button>
-          <button onclick="selectSubjectTab('영어')" id="tab_sub_영어" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
-            영어
-          </button>
-          <button onclick="selectSubjectTab('수학')" id="tab_sub_수학" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
-            수학
-          </button>
-          <button onclick="selectSubjectTab('통합과학')" id="tab_sub_통합과학" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
-            통합과학
-          </button>
-          <button onclick="selectSubjectTab('통합사회')" id="tab_sub_통합사회" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
-            통합사회
-          </button>
-          <button onclick="selectSubjectTab('중등과학')" id="tab_sub_중등과학" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
-            중등과학
-          </button>
-          <button onclick="selectSubjectTab('중등사회')" id="tab_sub_중등사회" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
-            중등사회
-          </button>
-          <button onclick="selectSubjectTab('한국사')" id="tab_sub_한국사" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
-            한국사
-          </button>
-          <button onclick="selectSubjectTab('사관학교·경찰대학')" id="tab_sub_사관학교·경찰대학" class="subject-tab-btn px-3 py-2 font-medium text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition shrink-0">
-            사관학교·경찰대학
-          </button>
-
-          
-
-          
-
-        </div>
-
-        <!-- Right: Pass Purchase | Cash Recharge -->
-        <div class="hidden sm:flex items-center gap-3 text-xs text-slate-600 font-medium shrink-0">
-          <button onclick="openChasaPassModal()" class="flex items-center gap-1 hover:text-blue-700 transition font-semibold">
-            <i data-lucide="ticket" class="w-3.5 h-3.5 text-blue-600"></i>
-            <span>이용권 구매</span>
-          </button>
-          <span class="text-slate-300">|</span>
-          <button onclick="openCashModal()" class="flex items-center gap-1 hover:text-amber-700 transition font-semibold">
-            <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-500"></i>
-            <span>캐시 충전</span>
-          </button>
-          <button onclick="openPassTeacher()" class="ml-1 flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-extrabold shadow-md shadow-red-600/20 transition">
-            <i data-lucide="ticket" class="w-4 h-4"></i>
-            <span>1318 패스</span>
-            <span class="text-[11px] font-semibold text-red-100">(전 자료 이용가능)</span>
-          </button>
-          <button onclick="openQuestionBank()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1A365D] hover:bg-slate-800 text-white text-sm font-extrabold shadow-md transition">
-            <span>📝 문제은행</span>
-          </button>
-        </div>
-
+    <!-- Mobile/Tablet Subject Scroll Bar -->
+    <div class="lg:hidden border-t border-[#EEF2F3] bg-white">
+      <div class="max-w-[1280px] mx-auto px-3 flex items-center gap-1 overflow-x-auto no-scrollbar py-1">
+        <button onclick="selectSubjectTab('국어')" class="px-2.5 py-1.5 text-xs font-bold text-[#515B5E] hover:text-[#00B0E1] whitespace-nowrap shrink-0">국어</button>
+        <button onclick="selectSubjectTab('영어')" class="px-2.5 py-1.5 text-xs font-bold text-[#515B5E] hover:text-[#00B0E1] whitespace-nowrap shrink-0">영어</button>
+        <button onclick="selectSubjectTab('수학')" class="px-2.5 py-1.5 text-xs font-bold text-[#515B5E] hover:text-[#00B0E1] whitespace-nowrap shrink-0">수학</button>
+        <button onclick="selectSubjectTab('통합과학')" class="px-2.5 py-1.5 text-xs font-bold text-[#515B5E] hover:text-[#00B0E1] whitespace-nowrap shrink-0">통합과학</button>
+        <button onclick="selectSubjectTab('통합사회')" class="px-2.5 py-1.5 text-xs font-bold text-[#515B5E] hover:text-[#00B0E1] whitespace-nowrap shrink-0">통합사회</button>
+        <button onclick="selectSubjectTab('중등과학')" class="px-2.5 py-1.5 text-xs font-bold text-[#515B5E] hover:text-[#00B0E1] whitespace-nowrap shrink-0">중등과학</button>
+        <button onclick="selectSubjectTab('중등사회')" class="px-2.5 py-1.5 text-xs font-bold text-[#515B5E] hover:text-[#00B0E1] whitespace-nowrap shrink-0">중등사회</button>
+        <button onclick="selectSubjectTab('한국사')" class="px-2.5 py-1.5 text-xs font-bold text-[#515B5E] hover:text-[#00B0E1] whitespace-nowrap shrink-0">한국사</button>
+        <button onclick="selectSubjectTab('사관학교·경찰대학')" class="px-2.5 py-1.5 text-xs font-bold text-[#515B5E] hover:text-[#00B0E1] whitespace-nowrap shrink-0">사관학교·경찰대학</button>
+        <button onclick="openPassTeacher()" class="sm:hidden px-2.5 py-1.5 text-xs font-extrabold text-[#F65C5C] whitespace-nowrap shrink-0">1318 패스</button>
       </div>
     </div>
 
     <!-- Mobile Search Bar (Foldable) -->
-    <div id="mobileSearchBar" class="hidden px-4 py-2 bg-slate-50 border-t border-slate-200 md:hidden">
+    <div id="mobileSearchBar" class="hidden px-4 py-2 bg-[#F8FAFA] border-t border-[#EEF2F3] md:hidden">
       <form onsubmit="handleGlobalSearch(event)" class="flex items-center gap-2">
-        <input 
-          type="text" 
-          id="mobileSearchInput" 
-          placeholder="과목, 단원명, 출판사명 검색..." 
-          class="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none"
+        <input
+          type="text"
+          id="mobileSearchInput"
+          placeholder="과목, 단원명, 출판사명 검색..."
+          class="flex-1 px-3 py-1.5 bg-white border border-[#E0E5E6] rounded-full text-xs outline-none focus:border-[#00B0E1]"
         >
-        <button type="submit" class="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold">검색</button>
+        <button type="submit" class="px-4 py-1.5 bg-[#00B0E1] text-white rounded-full text-xs font-bold">검색</button>
       </form>
     </div>
   </header>
@@ -235,47 +243,70 @@
   <!-- ========================================================
        FOOTER (벤치마킹 스타일 법적/사업자정보 영역)
        ======================================================== -->
-  <footer id="footer-section" class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <footer id="footer-section" class="bg-white text-[#515B5E] border-t border-[#EEF2F3] mt-20">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Top Links -->
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-slate-800">
-        <div class="flex flex-wrap items-center gap-6 text-xs font-semibold text-slate-300">
-          <a href="javascript:void(0)" onclick="alert('모든 과목을 찾는 사람들은 합법적인 교육 콘텐츠 저작권 라이선싱 마켓입니다.')" class="hover:text-teal-400 transition">회사소개</a>
-          <a href="javascript:void(0)" onclick="alert('모든 과목을 찾는 사람들은 초·중·고 교사와 강사, 학생을 연결하는 오픈 플랫폼입니다.')" class="hover:text-teal-400 transition">서비스소개</a>
-          <a href="javascript:void(0)" onclick="alert('이용약관 안내 페이지입니다.')" class="hover:text-teal-400 transition">이용약관</a>
-          <a href="javascript:void(0)" onclick="alert('개인정보처리방침 안내 페이지입니다.')" class="hover:text-teal-400 text-white underline underline-offset-4 transition">개인정보처리방침</a>
-          <a href="javascript:void(0)" onclick="alert('디지털 콘텐츠는 다운로드 이후 환불이 제한될 수 있습니다.')" class="hover:text-teal-400 transition">취소/환불정책</a>
+      <div class="flex flex-wrap items-center justify-between gap-4 py-5 border-b border-[#EEF2F3]">
+        <div class="flex flex-wrap items-center gap-5 sm:gap-7 text-[13px] font-semibold text-[#515B5E]">
+          <a href="javascript:void(0)" onclick="alert('1318내신닷컴은 합법적인 교육 콘텐츠 저작권 라이선싱 마켓입니다.')" class="hover:text-[#00B0E1] transition">회사소개</a>
+          <a href="javascript:void(0)" onclick="alert('1318내신닷컴은 중·고등 교사와 강사, 학생을 연결하는 교육 자료 플랫폼입니다.')" class="hover:text-[#00B0E1] transition">서비스소개</a>
+          <a href="javascript:void(0)" onclick="alert('이용약관 안내 페이지입니다.')" class="hover:text-[#00B0E1] transition">이용약관</a>
+          <a href="javascript:void(0)" onclick="alert('개인정보처리방침 안내 페이지입니다.')" class="text-[#00B0E1] font-bold hover:underline">개인정보처리방침</a>
+          <a href="javascript:void(0)" onclick="alert('디지털 콘텐츠는 다운로드 이후 환불이 제한될 수 있습니다.')" class="hover:text-[#00B0E1] transition">취소/환불정책</a>
         </div>
-        <div class="flex items-center gap-3 text-slate-400 text-xs">
-          <span>고객센터: <strong>준비 중</strong></span>
+        <div class="flex items-center gap-3 text-xs text-[#758185]">
+          <span>고객센터: <strong class="text-[#222222]">준비 중</strong></span>
+          <button onclick="window.scrollTo({top:0, behavior:'smooth'})" class="w-8 h-8 rounded-full border border-[#E0E5E6] bg-white hover:border-[#00B0E1] hover:text-[#00B0E1] flex items-center justify-center transition" title="맨 위로">
+            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
 
-      <!-- Business Info (북아이피스 쏠북 벤치마킹 구조) -->
-      <div class="pt-8 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-400">
-        <div>
-          <div class="flex items-center gap-2 mb-3">
-            <span class="text-base font-bold text-white tracking-tight">1318<span class="text-teal-400">내신닷컴</span></span>
-            <span class="text-[11px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">EdTech Copyright Platform</span>
+      <!-- Brand & Business Info -->
+      <div class="py-8 flex flex-col md:flex-row md:items-center justify-between gap-6 text-xs text-[#758185]">
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <img src="로고.png" alt="1318내신닷컴" class="h-7 w-auto object-contain rounded">
+            <span class="text-lg font-black text-[#1A365D] tracking-tight">1318<span class="text-[#00B0E1]">내신닷컴</span></span>
           </div>
           <p class="leading-relaxed">
-            상호: 1318내신닷컴 | 사업자등록번호: 등록 준비 중 | 통신판매업신고: 신고 준비 중<br>
+            상호: 1318내신닷컴 &nbsp;|&nbsp; 사업자등록번호: 등록 준비 중 &nbsp;|&nbsp; 통신판매업신고: 신고 준비 중<br>
             사업장 주소와 문의 이메일은 사업자 등록 후 안내드립니다.
           </p>
         </div>
 
-        <div class="md:text-right flex flex-col justify-between">
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            1318내신닷컴 플랫폼 내 등록된 교재, 문제, 해설 등의 교육 저작권은 각 원저작자 및 출판사 제휴 협약에 따르며,<br>
-            무단 전재, 복제, 무단 배포 시 저작권법 제136조에 따라 법적 처벌을 받을 수 있습니다.
-          </p>
-          <p class="text-slate-400 text-[11px] mt-4">
-            Copyright © 2026 1318내신닷컴 (1318naesin.com). All rights reserved.
+        <div class="flex flex-col md:items-end gap-3">
+          <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border border-[#E0E5E6] bg-[#F8FAFA] text-[#222222]">
+            <span class="w-8 h-8 rounded-full bg-[#E8F9FD] text-[#00B0E1] flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </span>
+            <div class="text-left">
+              <div class="text-[11px] font-bold text-[#00B0E1]">2022 개정 교육과정 완벽 대응</div>
+              <div class="text-[11px] font-semibold text-[#515B5E]">저작권 안심 에듀테크 플랫폼</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-[#98A3A7] md:text-right leading-relaxed">
+            1318내신닷컴 내 등록된 모든 자료의 저작권은 원저작자 및 출판사 제휴 협약에 따릅니다.
           </p>
         </div>
       </div>
+
+      <div class="pb-10 pt-2 border-t border-[#F4F6F8] text-[11px] text-[#98A3A7]">
+        COPYRIGHT © 2026 1318내신닷컴 (1318naesin.com). ALL RIGHTS RESERVED.
+      </div>
     </div>
   </footer>
+
+  <!-- RIGHT FLOATING QUICK WIDGET (Wide Desktop Only so it never overlaps content/footer) -->
+  <div class="hidden 2xl:flex fixed right-5 bottom-8 z-40 flex-col items-center gap-2.5">
+    <button onclick="openQuestionBank()" class="w-14 py-3 px-1.5 rounded-2xl bg-white border border-[#E0E5E6] shadow-lg shadow-slate-900/5 hover:border-[#00B0E1] hover:bg-[#EEFBFE] transition flex flex-col items-center gap-1 group" title="문제은행 바로가기">
+      <span class="text-lg group-hover:scale-110 transition">📝</span>
+      <span class="text-[10px] font-extrabold text-[#1A365D] leading-tight text-center">문제<br>은행</span>
+    </button>
+    <button onclick="window.scrollTo({top:0, behavior:'smooth'})" class="w-11 h-11 rounded-full bg-white border border-[#E0E5E6] shadow-md hover:border-[#00B0E1] hover:text-[#00B0E1] text-[#515B5E] flex items-center justify-center transition" title="맨 위로 이동">
+      <i data-lucide="arrow-up" class="w-4 h-4"></i>
+    </button>
+  </div>
 
   <!-- ========================================================
        SHOPPING CART DRAWER (오른쪽 사이드 패널)
@@ -498,14 +529,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/config.js"></script>
   <script src="./js/data.js"></script>
-  <script src="./js/app.js?v=20261218"></script>
+  <script src="./js/app.js?v=20261221"></script>
   <script src="./js/curriculum.js"></script>
-  <script src="./js/market.js"></script>
+  <script src="./js/market.js?v=20261221"></script>
   <script src="./js/db.js"></script>
-  <script src="./js/admin.js?v=20261218"></script>
+  <script src="./js/admin.js?v=20261221"></script>
   <script src="./js/shop.js"></script>
   <script src="./js/pass.js"></script>
-  <script src="./js/qbank.js?v=20261218"></script>
+  <script src="./js/qbank.js?v=20261221"></script>
   <script src="./js/auth.js"></script>
 </body>
 </html>

@@ -1,18 +1,105 @@
 @charset "UTF-8";
+@import url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css');
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
 
 :root {
+  --visang-cyan: #00b0e1;
+  --visang-cyan-dark: #0095c2;
+  --visang-cyan-soft: #e8f9fd;
+  --visang-cyan-pale: #eefbfe;
+  --brand-navy: #1a365d;
+  --text-main: #222222;
+  --text-sub: #515b5e;
+  --text-muted: #758185;
+  --line-border: #e0e5e6;
+  --line-light: #eef2f3;
+
   --color-primary: #1a365d;
-  --color-primary-light: #2b6cb0;
-  --color-accent: #0d9488;
+  --color-primary-light: #00b0e1;
+  --color-accent: #00b0e1;
   --color-accent-sky: #0284c7;
   --color-bg-gray: #f7fafc;
 }
 
 body {
-  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  font-family: 'SUIT Variable', 'SUIT', 'Pretendard', 'Nanum Gothic', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  background-color: #ffffff;
+  color: var(--text-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Hide scrollbars cleanly for horizontal nav/tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Visang-inspired editorial card & accents */
+.visang-card {
+  border-radius: 24px;
+  border: 1px solid var(--line-border);
+  background: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.visang-card-hover:hover {
+  border-color: #b7e9f7;
+  box-shadow: 0 12px 32px rgba(0, 176, 225, 0.08);
+}
+
+.visang-circle-deco {
+  background: var(--visang-cyan-soft);
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.visang-book-shadow {
+  box-shadow: 0 10px 36px rgba(15, 23, 42, 0.12);
+}
+
+.visang-resource-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.visang-resource-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 9999px;
+  background: #f7f7f7;
+  color: #222222;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .visang-resource-icon {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+.visang-resource-btn:hover .visang-resource-icon {
+  background: var(--visang-cyan-pale);
+  color: var(--visang-cyan);
+  transform: translateY(-2px);
+}
+
+.visang-rank-row {
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.visang-rank-row:hover {
+  background-color: #f7fcfe;
 }
 
 /* Watermark in Preview */
@@ -61,6 +148,13 @@ body {
 }
 
 /* Line Clamp utility */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
