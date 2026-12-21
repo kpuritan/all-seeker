@@ -480,7 +480,7 @@ function renderHomePage() {
             <button onclick="openQuestionBank()" class="w-full py-3.5 flex items-center justify-between text-left group">
               <span class="flex items-center gap-3 text-[14px] font-bold text-[#222222] group-hover:text-[#00B0E1] transition">
                 <span class="w-8 h-8 rounded-full bg-[#E8F9FD] text-[#00B0E1] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
-                AI 문제은행 · 시험지 제작
+                맞춤 문제은행 · 시험지 제작
               </span>
               <i data-lucide="chevron-right" class="w-4 h-4 text-[#98A3A7] group-hover:text-[#00B0E1] transition"></i>
             </button>
@@ -506,7 +506,7 @@ function renderHomePage() {
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-5">
         <button onclick="openQuestionBank()" class="bg-[#F6F8F9] hover:bg-[#EEFBFE] border border-transparent hover:border-[#B7E9F7] rounded-[20px] px-5 py-6 flex items-center justify-between text-left transition group">
           <div>
-            <div class="text-[15px] font-extrabold text-[#222222] group-hover:text-[#00B0E1] transition">AI 맞춤 문제은행</div>
+            <div class="text-[15px] font-extrabold text-[#222222] group-hover:text-[#00B0E1] transition">맞춤형 문제은행</div>
             <div class="text-[12px] text-[#758185] mt-1">1·2·3단 시험지 생성</div>
           </div>
           <span class="text-3xl group-hover:scale-110 transition">📝</span>
@@ -608,7 +608,7 @@ function renderHomePage() {
             <div class="flex flex-col justify-between h-full space-y-6">
               <div>
                 <div class="inline-flex items-center gap-1.5 text-[#00B0E1] font-black text-lg tracking-tight mb-3">
-                  <span>📝</span> <span>1318 AI 문제은행</span>
+                  <span>📝</span> <span>1318 맞춤 문제은행</span>
                 </div>
                 <h3 class="text-[22px] sm:text-[26px] font-extrabold text-[#222222] leading-snug">
                   중단원 선택부터 다단 인쇄까지<br>맞춤 시험지를 1분 만에
@@ -1025,7 +1025,7 @@ const HERO_BANNERS = [
               1318내신닷컴 전과목 오픈!
             </h1>
             <p class="text-[14px] sm:text-[16px] text-[#333A40] font-semibold">
-              교과서 본문 분석부터 학교 기출, AI 맞춤 문제은행까지<br class="hidden sm:inline">
+              교과서 본문 분석부터 학교 기출, 맞춤 문제은행까지<br class="hidden sm:inline">
               내신 1등급으로 이어지는 원스톱 학습 자료실
             </p>
             <div class="pt-2 flex flex-wrap items-center gap-3">
@@ -1082,7 +1082,7 @@ const HERO_BANNERS = [
             </span>
             <h1 class="text-[28px] sm:text-[40px] lg:text-[44px] font-black tracking-tight leading-[1.18]">
               클릭 몇 번으로 완성하는<br>
-              1318 AI 문제은행
+              1318 맞춤 문제은행
             </h1>
             <div class="flex flex-wrap gap-2 text-xs font-bold">
               <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs">중단원 중복 선택</span>
