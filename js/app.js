@@ -67,7 +67,7 @@ function initApp() {
   const h = window.location.hash.replace(/^#/, '');
   if (h.startsWith('qbank') && typeof openQuestionBank === 'function') {
     const subj = h.split('/')[1] ? decodeURIComponent(h.split('/')[1]) : null;
-    openQuestionBank(subj);
+    openQuestionBank(subj, true);
   } else if (h.startsWith('product-detail/')) {
     navigateTo('product-detail', h.split('/')[1], true);
   } else if (h && ['market', 'admin', 'mypage', 'pass-teacher'].includes(h)) {
@@ -106,8 +106,13 @@ function navigateTo(page, param = null, skipPush = false) {
 }
 
 window.addEventListener('popstate', (e) => {
-  if (e.state && e.state.page) {
+  if (e.state && e.state.qbank && typeof openQuestionBank === 'function') {
+    openQuestionBank(e.state.subject || null, true);
+  } else if (e.state && e.state.page) {
     navigateTo(e.state.page, e.state.param || null, true);
+  } else if (window.location.hash.replace(/^#/, '').startsWith('qbank') && typeof openQuestionBank === 'function') {
+    const subj = window.location.hash.replace(/^#/, '').split('/')[1];
+    openQuestionBank(subj ? decodeURIComponent(subj) : null, true);
   } else {
     navigateTo('home', null, true);
   }
@@ -143,6 +148,9 @@ function renderApp() {
       break;
     case 'pass':
       container.innerHTML = renderPassPage();
+      break;
+    case 'qbank':
+      if (typeof renderQuestionBank === 'function') renderQuestionBank();
       break;
     default:
       container.innerHTML = renderHomePage();
