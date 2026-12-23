@@ -25,13 +25,7 @@ const QB_LEVEL_COLORS = {
   '상': { bar: 'bg-rose-500', text: 'text-rose-700', chip: 'bg-rose-50 text-rose-700 border-rose-200' }
 };
 
-const QB_DESIGNS = [
-  { id: 'modern', name: '모던 네이비형', desc: '1318 시그니처 헤더', thumb: '<div class="mt-2 p-1.5 bg-white border border-slate-200 rounded"><div class="bg-[#1A365D] h-2.5 rounded-xs mb-1"></div><div class="grid grid-cols-2 gap-1"><div class="h-3 bg-slate-200 rounded-xs"></div><div class="h-3 bg-slate-200 rounded-xs"></div></div></div>' },
-  { id: 'cyan', name: '클린 시안형', desc: '시원한 포인트 라인', thumb: '<div class="mt-2 p-1.5 bg-white border border-slate-200 rounded"><div class="border-l-2 border-[#00B0E1] pl-1 text-[7px] font-bold mb-1">학습지</div><div class="grid grid-cols-2 gap-1"><div class="h-3 bg-[#e8f9fd] rounded-xs"></div><div class="h-3 bg-[#e8f9fd] rounded-xs"></div></div></div>' },
-  { id: 'classic', name: '클래식 시험지형', desc: '깔끔한 흑백 2단', thumb: '<div class="mt-2 p-1.5 bg-white border border-slate-300 rounded"><div class="border-b border-slate-800 h-2 mb-1"></div><div class="grid grid-cols-2 gap-1"><div class="h-3 bg-slate-200 rounded-xs"></div><div class="h-3 bg-slate-200 rounded-xs"></div></div></div>' },
-  { id: 'notebook', name: '풀이노트형', desc: '넓은 필기 여백 (1단)', thumb: '<div class="mt-2 p-1.5 bg-amber-50/60 border border-amber-200 rounded"><div class="h-1.5 bg-slate-300 rounded-xs mb-1"></div><div class="h-3.5 border border-dashed border-amber-300 rounded-xs"></div></div>' },
-  { id: 'school', name: '실전 기출형', desc: '학교 시험지 스타일', thumb: '<div class="mt-2 p-1.5 bg-white border-2 border-slate-800 rounded"><div class="border-b border-slate-400 h-2 mb-1"></div><div class="grid grid-cols-2 gap-1"><div class="h-3 bg-slate-200 rounded-xs"></div><div class="h-3 bg-slate-200 rounded-xs"></div></div></div>' }
-];
+// 시험지 디자인 5종은 js/qbank_templates.js의 window.QB_DESIGNS에서 제공됩니다.
 
 // 2022 개정 교육과정 전과목 계층형 단원 트리
 const QB_UNIT_TREE = {
@@ -333,12 +327,15 @@ const qbState = {
   subtitle: '',
   academy: '1318 내신학원',
   student: '',
-  design: 'modern',
+  design: 'form_sky',
   columns: 2,
   spacing: 18,
   outputMode: 'both', // 'questions' | 'answers' | 'both'
   showLevel: true,
-  showUnit: true
+  showUnit: true,
+  includeCover: true,
+  includeConcept: true,
+  previewTab: 'question' // 'cover' | 'concept' | 'question' | 'answer'
 };
 
 // ==========================================
@@ -522,12 +519,14 @@ async function _qbEnsureInitialWorkbooks() {
       course: '통합과학1',
       academy: '1318 내신학원',
       student: '전체',
-      design: 'modern',
+      design: 'form_sky',
       columns: 2,
       spacing: 18,
       outputMode: 'both',
       showLevel: true,
       showUnit: true,
+      includeCover: true,
+      includeConcept: true,
       createdAt: Date.now(),
       questions: sciPick.length ? sciPick : (QB_BUILTIN_BANK['과학'] || []).map((r, i) => _qbNormalizeRow(r, i))
     },
@@ -540,12 +539,14 @@ async function _qbEnsureInitialWorkbooks() {
       course: '공통국어1',
       academy: '1318 내신학원',
       student: '전체',
-      design: 'cyan',
+      design: 'form_coral',
       columns: 2,
       spacing: 20,
       outputMode: 'both',
       showLevel: true,
       showUnit: true,
+      includeCover: true,
+      includeConcept: true,
       createdAt: Date.now() - 86400000,
       questions: krRows
     }
@@ -672,8 +673,11 @@ function _qbSourceBadge(q) {
 function _qbGetMatchingPool(subject = qbState.subject) {
   const all = qbState.dbCache[subject] || (QB_BUILTIN_BANK[subject] || []).map((r, i) => _qbNormalizeRow(r, i));
   const hasCourseMatches = !!(qbState.course && all.some(q => q.course === qbState.course));
+  const hasModernVerified = all.some(q => (!hasCourseMatches || q.course === qbState.course) && Number(q.exam_year) >= 2025);
   return all.filter(q => {
     if (hasCourseMatches && q.course !== qbState.course) return false;
+    // 2025 검수 고해상도 문항이 존재하는 과정은 구버전(2019~2021 저화질/오매칭) 문항을 자동 제외
+    if (hasModernVerified && !(Number(q.exam_year) >= 2025)) return false;
     if (qbState.selectedLevels.length && !qbState.selectedLevels.includes(q.level)) return false;
     if (qbState.typeFilter !== '전체' && q.type !== qbState.typeFilter) return false;
     if (qbState.sourceTypeFilter !== '전체') {
@@ -740,12 +744,15 @@ async function qbEditWorkbook(id) {
   qbState.subtitle = wb.subtitle || '';
   qbState.academy = wb.academy || '1318 내신학원';
   qbState.student = wb.student || '';
-  qbState.design = wb.design || 'modern';
+  qbState.design = typeof getQbDesignTheme === 'function' ? getQbDesignTheme(wb.design).id : (wb.design || 'form_sky');
   qbState.columns = wb.columns || 2;
   qbState.spacing = wb.spacing || 18;
   qbState.outputMode = wb.outputMode || 'both';
   qbState.showLevel = wb.showLevel !== false;
   qbState.showUnit = wb.showUnit !== false;
+  qbState.includeCover = wb.includeCover !== false;
+  qbState.includeConcept = wb.includeConcept !== false;
+  qbState.previewTab = 'question';
   qbState.draftQuestions = JSON.parse(JSON.stringify(wb.questions || []));
   qbState.activeQIdx = 0;
   await _qbFetchSubjectQuestions(qbState.subject);
@@ -829,7 +836,7 @@ async function qbGoToStep2() {
     const order = { '하': 1, '중': 2, '중상': 3, '상': 4 };
     pool = [...pool].sort((a, b) => (order[a.level] || 2) - (order[b.level] || 2));
   } else {
-    // 단원 균등 분배
+    // 단원 + 학교 균등 분배 (단일 학교 쏠림 방지)
     const buckets = {};
     pool.forEach(q => {
       const k = q.unit || '기타';
@@ -837,8 +844,28 @@ async function qbGoToStep2() {
     });
     const out = [];
     const keys = Object.keys(buckets);
+    // 각 단원 내부도 학교명 기준으로 라운드로빈 정렬
+    keys.forEach(k => {
+      const bySch = {};
+      buckets[k].forEach(q => {
+        const sc = q.school_name || '기타';
+        (bySch[sc] = bySch[sc] || []).push(q);
+      });
+      const schKeys = Object.keys(bySch);
+      const mixed = [];
+      let sr = 0;
+      while (mixed.length < buckets[k].length && sr < 200) {
+        let addedS = false;
+        for (const sc of schKeys) {
+          if (bySch[sc][sr]) { mixed.push(bySch[sc][sr]); addedS = true; }
+        }
+        if (!addedS) break;
+        sr++;
+      }
+      buckets[k] = mixed;
+    });
     let round = 0;
-    while (out.length < pool.length && round < 200) {
+    while (out.length < pool.length && round < 400) {
       let added = false;
       for (const k of keys) {
         if (buckets[k][round]) {
@@ -988,6 +1015,8 @@ function _qbBuildDraftWorkbook() {
     outputMode: qbState.outputMode,
     showLevel: qbState.showLevel,
     showUnit: qbState.showUnit,
+    includeCover: qbState.includeCover !== false,
+    includeConcept: qbState.includeConcept !== false,
     createdAt: Date.now(),
     questions: JSON.parse(JSON.stringify(qbState.draftQuestions))
   };
@@ -1019,75 +1048,11 @@ function qbSaveWorkbook(action = 'list') {
 // 출력 / PDF 팝업 엔진
 // ==========================================
 function printQbWorkbook(wb) {
-  const win = window.open('', '_blank', 'width=940,height=1000');
-  if (!win) {
-    alert('팝업 차단을 해제한 뒤 다시 인쇄를 눌러주세요.');
+  if (typeof window.printQbWorkbookV2 === 'function') {
+    window.printQbWorkbookV2(wb);
     return;
   }
-  const cols = wb.design === 'notebook' ? 1 : (wb.columns || 2);
-  const gridCss = cols === 3
-    ? 'grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;'
-    : cols === 2
-      ? 'grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px;'
-      : 'grid-template-columns: 1fr; gap: 22px;';
-  const headerClasses = {
-    modern: 'background:#1A365D;color:#fff;padding:18px 22px;border-radius:12px;',
-    cyan: 'border-left:5px solid #00B0E1;padding:8px 16px;background:#f4fcff;',
-    classic: 'border-bottom:2.5px solid #0f172a;padding-bottom:12px;',
-    notebook: 'background:#fffbeb;border:1.5px solid #fcd34d;padding:14px 18px;border-radius:12px;',
-    school: 'border:2px solid #0f172a;padding:14px 18px;text-align:center;'
-  };
-  const showQ = wb.outputMode !== 'answers';
-  const showA = wb.outputMode !== 'questions';
-  const sp = Number(wb.spacing) || 18;
-
-  const qHtml = (wb.questions || []).map((q, i) => `
-    <div style="break-inside:avoid;padding-bottom:${sp}px;${cols === 1 ? 'border-bottom:1px dashed #cbd5e1;' : ''}">
-      <div style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:4px;">
-        ${i + 1}.
-        ${wb.showLevel !== false ? `<span style="font-size:10px;color:#0d9488;margin-left:4px;">[${_qbEscape(q.level)}]</span>` : ''}
-        ${wb.showUnit !== false && q.unit ? `<span style="font-size:10px;color:#64748b;margin-left:4px;">${_qbEscape(q.unit)}</span>` : ''}
-      </div>
-      ${q.passage ? `<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;font-size:11.5px;line-height:1.75;margin:6px 0;">${_qbEscape(q.passage).replace(/\n/g, '<br>')}</div>` : ''}
-      <div style="font-size:12.5px;line-height:1.75;color:#1e293b;margin-bottom:6px;">${_qbEscape(q.stem).replace(/\n/g, '<br>')}</div>
-      ${q.image_url ? `<div style="text-align:center;margin:8px 0;"><img src="${_qbEscape(q.image_url)}" style="max-width:100%;max-height:220px;object-fit:contain;"></div>` : ''}
-      ${Array.isArray(q.choices) && q.choices.length
-        ? `<div style="font-size:12px;line-height:1.7;color:#334155;padding-left:6px;">${q.choices.map(c => `<div>${_qbEscape(c)}</div>`).join('')}</div>`
-        : `<div style="height:54px;border:1px dashed #cbd5e1;border-radius:8px;margin-top:6px;"></div>`}
-    </div>`).join('');
-
-  const aHtml = showA ? `
-    <div style="${showQ ? 'page-break-before:always;' : ''}padding-top:8px;">
-      <h3 style="font-size:15px;font-weight:800;color:#1A365D;border-bottom:2px solid #00B0E1;padding-bottom:6px;margin-bottom:14px;">정답 및 해설 · 오답 피하기</h3>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-        ${(wb.questions || []).map((q, i) => `
-          <div style="break-inside:avoid;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc;font-size:11.5px;line-height:1.65;">
-            <div style="font-weight:800;margin-bottom:3px;"><span style="color:#1A365D;">${i + 1}번</span> · <span style="color:#0f766e;">정답 ${_qbEscape(q.answer)}</span></div>
-            <div style="color:#1e293b;">${_qbEscape(q.explanation).replace(/\n/g, '<br>')}</div>
-            ${q.avoidTip ? `<div style="margin-top:5px;padding:4px 7px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:10.5px;"><b>오답 피하기:</b> ${_qbEscape(q.avoidTip)}</div>` : ''}
-          </div>`).join('')}
-      </div>
-    </div>` : '';
-
-  win.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${_qbEscape(wb.title)}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
-    <style>
-      body{font-family:'Nanum Gothic',sans-serif;margin:0;padding:22px;color:#0f172a;background:#fff;}
-      @media print{body{padding:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
-    </style></head><body>
-    <div style="${headerClasses[wb.design] || headerClasses.modern}margin-bottom:20px;">
-      <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.82;margin-bottom:4px;">
-        <span><b>${_qbEscape(wb.academy || '1318 내신학원')}</b></span>
-        <span>${_qbEscape(wb.subject)}${wb.student ? ` · ${_qbEscape(wb.student)}` : ''} · ${_qbEscape((wb.questions || []).length)}문항</span>
-      </div>
-      <div style="font-size:20px;font-weight:800;">${_qbEscape(wb.title)}</div>
-      ${wb.subtitle ? `<div style="font-size:12px;opacity:.8;margin-top:3px;">${_qbEscape(wb.subtitle)}</div>` : ''}
-    </div>
-    ${showQ ? `<div style="display:grid;${gridCss}">${qHtml}</div>` : ''}
-    ${aHtml}
-    <script>setTimeout(()=>window.print(), 450);<\/script>
-  </body></html>`);
-  win.document.close();
+  alert('인쇄 템플릿 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.');
 }
 
 // ==========================================
@@ -1528,88 +1493,122 @@ function _qbRenderStep2() {
     </div>`;
 }
 
+function _qbUpdateStep3Preview() {
+  const el = document.getElementById('qbStep3PreviewPaper');
+  if (el && typeof qbRenderStep3PreviewHtml === 'function') {
+    el.innerHTML = qbRenderStep3PreviewHtml(qbState);
+  }
+}
+
+function qbSetPreviewTab(tab) {
+  qbState.previewTab = tab;
+  renderQuestionBank();
+}
+
 function _qbRenderStep3() {
-  const cols = qbState.design === 'notebook' ? 1 : qbState.columns;
-  const headerStyles = {
-    modern: 'bg-[#1A365D] text-white p-4 rounded-xl',
-    cyan: 'border-l-4 border-[#00B0E1] bg-[#f4fcff] pl-3 py-2',
-    classic: 'border-b-2 border-slate-900 pb-2',
-    notebook: 'bg-amber-50 border border-amber-300 p-3 rounded-xl',
-    school: 'border-2 border-slate-900 p-3 text-center'
-  };
+  const designList = (Array.isArray(window.QB_DESIGNS) && window.QB_DESIGNS.length) ? window.QB_DESIGNS : [];
+  const activeTheme = typeof getQbDesignTheme === 'function' ? getQbDesignTheme(qbState.design) : { id: qbState.design, name: '1318 스카이 폼' };
+  const cols = qbState.columns || 2;
+  const tab = qbState.previewTab || 'question';
+  const tabs = [
+    { id: 'cover', label: '표지', icon: '📄', on: qbState.includeCover !== false },
+    { id: 'concept', label: '개념설명', icon: '💡', on: qbState.includeConcept !== false },
+    { id: 'question', label: '문제', icon: '📝', on: qbState.outputMode !== 'answers' },
+    { id: 'answer', label: '정답·해설', icon: '✅', on: qbState.outputMode !== 'questions' }
+  ];
+  const previewHtml = typeof qbRenderStep3PreviewHtml === 'function'
+    ? qbRenderStep3PreviewHtml(qbState)
+    : '<div class="p-8 text-center text-xs text-slate-400">미리보기 로딩 중…</div>';
 
   return `
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- 좌측 실시간 A4 미리보기 -->
-      <div class="lg:col-span-6 bg-slate-100/80 rounded-2xl border border-slate-200 p-4 sm:p-6">
-        <div class="text-xs font-extrabold text-slate-500 mb-3 flex items-center justify-between">
-          <span>실시간 A4 미리보기</span>
-          <span>${qbState.draftQuestions.length}문항 · ${cols}단</span>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- 좌측 실시간 4탭 A4 미리보기 -->
+      <div class="lg:col-span-5 xl:col-span-5 bg-slate-100/90 rounded-2xl border border-slate-200 p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-[#00B0E1] shrink-0"></span>
+            <span class="text-xs font-black text-[#1A365D] truncate">실시간 A4 미리보기</span>
+          </div>
+          <span class="text-[11px] font-bold text-slate-500 shrink-0">${_qbEscape(activeTheme.name)} · ${cols}단</span>
         </div>
-        <div class="bg-white qb-a4-shadow rounded-xl p-5 min-h-[500px] max-h-[600px] overflow-y-auto" style="font-family:'Nanum Gothic',sans-serif;">
-          <div class="${headerStyles[qbState.design] || headerStyles.modern} mb-4">
-            <div class="flex justify-between text-[10px] opacity-80 mb-0.5">
-              <span>${_qbEscape(qbState.academy)}</span>
-              <span>${_qbEscape(qbState.subject)}${qbState.student ? ` · ${_qbEscape(qbState.student)}` : ''}</span>
-            </div>
-            <div class="text-base font-black">${_qbEscape(qbState.title || `[${qbState.subject}] 맞춤 학습지`)}</div>
-            ${qbState.subtitle ? `<div class="text-[11px] opacity-80 mt-0.5">${_qbEscape(qbState.subtitle)}</div>` : ''}
-          </div>
-          <div class="grid gap-4" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
-            ${qbState.draftQuestions.slice(0, 6).map((q, i) => `
-              <div style="padding-bottom:${Math.round(qbState.spacing * 0.6)}px;" class="text-[11px] leading-relaxed">
-                <div class="font-black text-slate-900 mb-0.5">${i + 1}. ${qbState.showLevel ? `<span class="text-[9px] text-teal-600">[${q.level}]</span>` : ''}</div>
-                <div class="text-slate-700 line-clamp-3">${_qbEscape(q.stem)}</div>
-                ${q.image_url ? `<img src="${_qbEscape(q.image_url)}" class="mt-1 max-h-16 object-contain mx-auto">` : ''}
-              </div>`).join('')}
-          </div>
+
+        <!-- 4탭 전환 바 (표지 / 개념설명 / 문제 / 정답·해설) -->
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-white border border-slate-200 mb-3">
+          ${tabs.map(tb => `
+            <button onclick="qbSetPreviewTab('${tb.id}')" class="px-1.5 py-1.5 rounded-lg text-[11px] font-extrabold transition flex items-center justify-center gap-1 ${
+              tab === tb.id
+                ? 'bg-[#1A365D] text-white shadow-sm'
+                : tb.on
+                  ? 'text-slate-600 hover:bg-slate-50'
+                  : 'text-slate-300 hover:bg-slate-50'
+            }">
+              <span class="text-[11px]">${tb.icon}</span>
+              <span>${tb.label}</span>
+            </button>`).join('')}
+        </div>
+
+        <div id="qbStep3PreviewPaper" class="qb-preview-sheet qb-a4-shadow rounded-xl overflow-hidden bg-white mx-auto max-w-[420px]">
+          ${previewHtml}
+        </div>
+        <div class="mt-2.5 text-center text-[10px] font-bold text-slate-400">
+          실제 PDF 인쇄 시 문항 길이에 맞춰 A4 여러 페이지로 자동 분할됩니다.
         </div>
       </div>
 
       <!-- 우측 설정 폼 -->
-      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-5">
+      <div class="lg:col-span-7 xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-5">
         <div class="space-y-3">
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-xs font-black text-[#1A365D]">학습지 제목</label>
               <div class="flex gap-1">
-                <button onclick="qbApplyTitlePreset('unit')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold">단원명 자동</button>
-                <button onclick="qbApplyTitlePreset('date')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold">과목·날짜</button>
+                <button onclick="qbApplyTitlePreset('unit');_qbUpdateStep3Preview()" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold">단원명 자동</button>
+                <button onclick="qbApplyTitlePreset('date');_qbUpdateStep3Preview()" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold">과목·날짜</button>
               </div>
             </div>
-            <input id="qbSetTitle" type="text" value="${_qbEscape(qbState.title)}" oninput="qbState.title=this.value" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+            <input id="qbSetTitle" type="text" value="${_qbEscape(qbState.title)}" oninput="qbState.title=this.value;_qbUpdateStep3Preview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#00B0E1] focus:outline-none text-xs font-bold">
           </div>
-          <input id="qbSetSubtitle" type="text" value="${_qbEscape(qbState.subtitle)}" oninput="qbState.subtitle=this.value" placeholder="부제목 (예: 2026 1학기 중간고사 대비)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <input id="qbSetSubtitle" type="text" value="${_qbEscape(qbState.subtitle)}" oninput="qbState.subtitle=this.value;_qbUpdateStep3Preview()" placeholder="부제목 (예: 2026 1학기 중간고사 대비)" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#00B0E1] focus:outline-none text-xs">
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] font-bold text-slate-500 mb-1">학원 / 학교명</label>
-              <input id="qbSetAcademy" type="text" value="${_qbEscape(qbState.academy)}" oninput="qbState.academy=this.value" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+              <input id="qbSetAcademy" type="text" value="${_qbEscape(qbState.academy)}" oninput="qbState.academy=this.value;_qbUpdateStep3Preview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#00B0E1] focus:outline-none text-xs">
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-500 mb-1">학생명 / 반</label>
-              <input id="qbSetStudent" type="text" value="${_qbEscape(qbState.student)}" oninput="qbState.student=this.value" placeholder="예: 김민수 / 고1 A반" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+              <input id="qbSetStudent" type="text" value="${_qbEscape(qbState.student)}" oninput="qbState.student=this.value;_qbUpdateStep3Preview()" placeholder="예: 김민수 / 고1 A반" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#00B0E1] focus:outline-none text-xs">
             </div>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-black text-[#1A365D] mb-2">시험지 디자인 (5종)</label>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            ${QB_DESIGNS.map(d => `
-              <button onclick="qbState.design='${d.id}';renderQuestionBank()" class="p-2 rounded-xl border-2 text-left transition ${
-                qbState.design === d.id ? 'border-[#00B0E1] bg-[#eefbfe]' : 'border-slate-200 hover:border-slate-300'
-              }">
-                <div class="text-[10px] font-black text-slate-900 leading-tight">${d.name}</div>
-                ${d.thumb}
-              </button>`).join('')}
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-black text-[#1A365D]">시험지 디자인 (5종 · 디자인 폼 기반)</label>
+            <span class="text-[10px] font-bold text-slate-400">표지 · 개념 · 문제 · 해설 일체형</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            ${designList.map(d => {
+              const selected = activeTheme.id === d.id;
+              return `
+                <button onclick="qbState.design='${d.id}';renderQuestionBank()" class="qb-design-card p-2 rounded-xl border-2 text-left transition relative ${
+                  selected
+                    ? 'qb-design-card-active border-[#00B0E1] bg-[#f0fbff]'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                }">
+                  ${selected ? '<span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#00B0E1] text-white text-[9px] font-black flex items-center justify-center shadow-xs">✓</span>' : ''}
+                  <div class="text-[10.5px] font-black text-slate-900 leading-tight truncate">${d.name}</div>
+                  <div class="text-[9px] font-bold text-slate-400 mt-0.5 truncate">${d.badge || ''}</div>
+                  ${d.thumb}
+                </button>`;
+            }).join('')}
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
           <div>
-            <label class="block text-[11px] font-bold text-slate-500 mb-1.5">다단 설정</label>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1.5">다단 설정 (문제 페이지)</label>
             <div class="flex gap-1.5">
-              ${[1, 2, 3].map(c => `<button onclick="qbState.columns=${c};renderQuestionBank()" class="flex-1 py-1.5 rounded-lg text-xs font-bold border ${qbState.columns === c ? 'bg-[#1A365D] text-white border-[#1A365D]' : 'border-slate-200'}">${c}단</button>`).join('')}
+              ${[1, 2, 3].map(c => `<button onclick="qbState.columns=${c};qbState.previewTab='question';renderQuestionBank()" class="flex-1 py-1.5 rounded-lg text-xs font-bold border transition ${qbState.columns === c ? 'bg-[#1A365D] text-white border-[#1A365D]' : 'border-slate-200 hover:border-slate-300'}">${c}단</button>`).join('')}
             </div>
           </div>
           <div>
@@ -1619,19 +1618,21 @@ function _qbRenderStep3() {
                 { id: 'questions', label: '문제만' },
                 { id: 'answers', label: '해설만' },
                 { id: 'both', label: '둘 다' }
-              ].map(m => `<button onclick="qbState.outputMode='${m.id}';renderQuestionBank()" class="flex-1 py-1.5 rounded-lg text-xs font-bold border ${qbState.outputMode === m.id ? 'bg-[#00B0E1] text-white border-[#00B0E1]' : 'border-slate-200'}">${m.label}</button>`).join('')}
+              ].map(m => `<button onclick="qbState.outputMode='${m.id}';renderQuestionBank()" class="flex-1 py-1.5 rounded-lg text-xs font-bold border transition ${qbState.outputMode === m.id ? 'bg-[#00B0E1] text-white border-[#00B0E1]' : 'border-slate-200 hover:border-slate-300'}">${m.label}</button>`).join('')}
             </div>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div class="flex items-center gap-4 text-xs font-bold text-slate-600">
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${qbState.showLevel ? 'checked' : ''} onchange="qbState.showLevel=this.checked;renderQuestionBank()" class="accent-[#00B0E1]"> 난이도 표시</label>
-            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${qbState.showUnit ? 'checked' : ''} onchange="qbState.showUnit=this.checked;renderQuestionBank()" class="accent-[#00B0E1]"> 단원명 표시</label>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold text-slate-600">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${qbState.includeCover !== false ? 'checked' : ''} onchange="qbState.includeCover=this.checked;renderQuestionBank()" class="accent-[#00B0E1]"> 표지 포함</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${qbState.includeConcept !== false ? 'checked' : ''} onchange="qbState.includeConcept=this.checked;renderQuestionBank()" class="accent-[#00B0E1]"> 개념정리 포함</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${qbState.showLevel ? 'checked' : ''} onchange="qbState.showLevel=this.checked;_qbUpdateStep3Preview()" class="accent-[#00B0E1]"> 난이도 표시</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${qbState.showUnit ? 'checked' : ''} onchange="qbState.showUnit=this.checked;_qbUpdateStep3Preview()" class="accent-[#00B0E1]"> 단원명 표시</label>
           </div>
           <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500">
-            <span>여백</span>
-            <input type="range" min="10" max="42" value="${qbState.spacing}" oninput="qbState.spacing=parseInt(this.value,10);renderQuestionBank()" class="w-24 accent-[#00B0E1]">
+            <span>문항 여백</span>
+            <input type="range" min="12" max="44" value="${qbState.spacing}" oninput="qbState.spacing=parseInt(this.value,10);_qbUpdateStep3Preview()" class="w-24 accent-[#00B0E1]">
           </div>
         </div>
 

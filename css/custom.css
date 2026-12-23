@@ -504,3 +504,30 @@ body {
   height: auto;
   border-radius: 14px;
 }
+
+/* Step 3 디자인 폼 5종 카드 & A4 미리보기 */
+.qb-design-card {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.qb-design-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+}
+
+.qb-design-card-active {
+  box-shadow: 0 8px 18px rgba(0, 176, 225, 0.18);
+  transform: translateY(-1px);
+}
+
+.qb-preview-sheet {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+}
+
+.qb-prev-svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 92px;
+}
