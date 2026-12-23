@@ -454,7 +454,9 @@ async function _qbFetchSubjectQuestions(subject) {
         .from('questions')
         .select('*')
         .eq('subject', subject)
-        .limit(300);
+        .order('exam_year', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false })
+        .limit(900);
       if (!error && Array.isArray(data) && data.length) {
         rows = data.map((r, i) => _qbNormalizeRow(r, i));
       }
@@ -464,7 +466,7 @@ async function _qbFetchSubjectQuestions(subject) {
   }
   if (!rows.length && window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL && window.APP_CONFIG.SUPABASE_ANON_KEY) {
     try {
-      const url = `${window.APP_CONFIG.SUPABASE_URL}/rest/v1/questions?select=*&subject=eq.${encodeURIComponent(subject)}&limit=300`;
+      const url = `${window.APP_CONFIG.SUPABASE_URL}/rest/v1/questions?select=*&subject=eq.${encodeURIComponent(subject)}&order=exam_year.desc.nullslast,created_at.desc&limit=900`;
       const res = await fetch(url, { headers: { apikey: window.APP_CONFIG.SUPABASE_ANON_KEY } });
       if (res.ok) {
         const data = await res.json();
@@ -663,16 +665,20 @@ function _qbGetMatchingPool(subject = qbState.subject) {
       if (qbState.sourceTypeFilter === '학교기출' && isTwin) return false;
     }
     if (qbState.selectedSubs.length) {
-      const unitTxt = `${q.unit || ''} ${q.sub_unit || ''} ${q.course || ''} ${q.stem || ''}`;
-      const majHits = [];
-      for (const m of _qbGetCurrentMajors()) {
-        if (m.subs.some(s => qbState.selectedSubs.includes(s))) {
-          const core = m.major.replace(/^\d+\.\s*/, '').trim();
-          majHits.push(core);
+      if (q.sub_unit) {
+        if (!qbState.selectedSubs.includes(q.sub_unit)) return false;
+      } else {
+        const unitTxt = `${q.unit || ''} ${q.course || ''} ${q.stem || ''}`;
+        const majHits = [];
+        for (const m of _qbGetCurrentMajors()) {
+          if (m.subs.some(s => qbState.selectedSubs.includes(s))) {
+            const core = m.major.replace(/^\d+\.\s*/, '').trim();
+            majHits.push(core);
+          }
         }
+        const matched = majHits.some(core => unitTxt.includes(core));
+        if (!matched && all.length > 6) return false;
       }
-      const matched = majHits.some(core => unitTxt.includes(core));
-      if (!matched && all.length > 6) return false;
     }
     return true;
   });
