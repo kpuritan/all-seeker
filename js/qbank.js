@@ -656,7 +656,9 @@ function _qbSourceBadge(q) {
 
 function _qbGetMatchingPool(subject = qbState.subject) {
   const all = qbState.dbCache[subject] || (QB_BUILTIN_BANK[subject] || []).map((r, i) => _qbNormalizeRow(r, i));
+  const hasCourseMatches = !!(qbState.course && all.some(q => q.course === qbState.course));
   return all.filter(q => {
+    if (hasCourseMatches && q.course !== qbState.course) return false;
     if (qbState.selectedLevels.length && !qbState.selectedLevels.includes(q.level)) return false;
     if (qbState.typeFilter !== '전체' && q.type !== qbState.typeFilter) return false;
     if (qbState.sourceTypeFilter !== '전체') {
@@ -837,10 +839,16 @@ async function qbGoToStep2() {
 
   if (qbState.twinBundle > 0) {
     const origins = pool.filter(q => !(q.source_type === '쌍둥이변형' || q.twin_index > 0));
-    const baseList = origins.length ? origins : pool;
+    const twinParentSet = new Set(all.filter(q => q.parent_question_id).map(q => q.parent_question_id));
+    const sortedOrigins = [...(origins.length ? origins : pool)].sort((a, b) => {
+      const ha = twinParentSet.has(a.id) ? 1 : 0;
+      const hb = twinParentSet.has(b.id) ? 1 : 0;
+      if (hb !== ha) return hb - ha;
+      return (b.exam_year || 0) - (a.exam_year || 0);
+    });
     const bundled = [];
     const seen = new Set();
-    for (const orig of baseList) {
+    for (const orig of sortedOrigins) {
       if (bundled.length >= qbState.targetCount) break;
       if (!seen.has(orig.id)) {
         bundled.push(orig);
