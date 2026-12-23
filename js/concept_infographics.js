@@ -362,6 +362,207 @@ const CONCEPT_INFOGRAPHICS = {
       </svg>`
   },
 
+  sci_earth_sys: {
+    title: '지구 시스템과 상호작용 · 판의 경계',
+    subtitle: '권역 간 에너지·물질 순환(물·탄소)과 발산·수렴·보존형 경계',
+    badge: '통합과학 · 지구 시스템',
+    formula: '에너지원: 태양 에너지 > 지구 내부 에너지 > 조력 에너지',
+    keyPoints: [
+      '지권·수권·기권·생물권·외권은 물질과 에너지를 주고받으며 상호작용합니다(예: 태풍, 화산재 냉각, 석회암 형성).',
+      '물 순환은 태양 에너지가 주원동력이며, 육지와 해양 각각에서 물의 총량은 평형을 유지합니다.',
+      '판의 경계: 발산형(해령·열곡대, 천발 지진) · 수렴형(해구·습곡산맥, 천~심발 지진·화산) · 보존형(변환단층, 천발 지진).'
+    ],
+    compareRows: [
+      ['판의 경계', '대표 지형', '지진 · 화산'],
+      ['발산형(↔)', '해령, 동아프리카 열곡대', '천발 지진 · 화산'],
+      ['수렴형(→←)', '해구, 호상열도, 습곡산맥', '천~심발 지진 · 화산(충돌형 제외)'],
+      ['보존형(⇅)', '변환단층(산안드레아스)', '천발 지진 · 화산 없음']
+    ],
+    examTrap: '대륙판끼리 충돌하는 습곡산맥(히말라야)에서는 지진은 활발하지만 화산 활동은 거의 일어나지 않습니다!',
+    svg: `
+      <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+        <rect x="0" y="0" width="680" height="200" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <rect x="24" y="24" width="196" height="152" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+        <text x="122" y="50" font-size="13.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">발산형 경계 (해령)</text>
+        <path d="M52 126 L108 110 L122 128 L136 110 L192 126" fill="none" stroke="#1e3a8a" stroke-width="4"/>
+        <text x="122" y="102" font-size="13" font-weight="800" fill="#e11d48" text-anchor="middle">←  ↑  →</text>
+        <text x="122" y="156" font-size="11.5" font-weight="700" fill="#334155" text-anchor="middle">새로운 지각 생성 · 천발</text>
+
+        <rect x="242" y="24" width="196" height="152" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="340" y="50" font-size="13.5" font-weight="800" fill="#b91c1c" text-anchor="middle">수렴형 경계 (해구)</text>
+        <path d="M268 108 L330 112 L364 150" fill="none" stroke="#475569" stroke-width="4"/>
+        <path d="M336 112 L412 104" fill="none" stroke="#991b1b" stroke-width="4"/>
+        <text x="340" y="92" font-size="13" font-weight="800" fill="#b91c1b" text-anchor="middle">→  ← (섭입)</text>
+        <text x="340" y="162" font-size="11.5" font-weight="700" fill="#334155" text-anchor="middle">지각 소멸 · 천~심발·화산</text>
+
+        <rect x="460" y="24" width="196" height="152" rx="12" fill="#f0fdf4" stroke="#10b981" stroke-width="1.8"/>
+        <text x="558" y="50" font-size="13.5" font-weight="800" fill="#047857" text-anchor="middle">보존형 경계 (변환단층)</text>
+        <line x1="558" y1="68" x2="558" y2="140" stroke="#059669" stroke-width="3" stroke-dasharray="5,4"/>
+        <text x="526" y="108" font-size="16" font-weight="800" fill="#0f766e" text-anchor="middle">↑</text>
+        <text x="590" y="108" font-size="16" font-weight="800" fill="#0f766e" text-anchor="middle">↓</text>
+        <text x="558" y="158" font-size="11.5" font-weight="700" fill="#334155" text-anchor="middle">천발 지진 · 화산 없음</text>
+      </svg>`
+  },
+
+  sci_evolution: {
+    title: '지질 시대와 대멸종 · 자연선택 진화',
+    subtitle: '선캄브리아·고생대·중생대·신생대 표준 화석과 생물 다양성',
+    badge: '통합과학 · 변화와 다양성',
+    formula: '변이(유전적) → 생존 경쟁 → 자연선택(적자생존) → 유전·진화',
+    keyPoints: [
+      '지질 시대 순서는 선캄브리아 시대(약 88%) → 고생대(삼엽충·방추충) → 중생대(암모나이트·공룡) → 신생대(화폐석·매머드).',
+      '대멸종은 총 5회이며 가장 큰 규모는 고생대 말(3차, 판게아 형성), 공룡 멸종은 중생대 말(5차, 소행성 충돌).',
+      '자연선택은 환경에 유리한 형질의 개체가 더 많이 살아남아 자손에게 유전자를 물려주는 과정입니다.'
+    ],
+    compareRows: [
+      ['시대', '대표 표준 화석', '기후 · 특징'],
+      ['고생대', '삼엽충, 필석, 방추충, 고사리', '오존층 형성 · 말기 판게아(최대 멸종)'],
+      ['중생대', '암모나이트, 공룡, 시조새, 겉씨식물', '빙하기 없음 · 말기 소행성 충돌'],
+      ['신생대', '화폐석, 매머드, 속씨식물', '빙하기·간빙기 반복 · 인류 출현']
+    ],
+    examTrap: '표준 화석은 "넓은 면적 · 짧은 생존 기간", 시상 화석은 "좁은 환경 · 긴 생존 기간"입니다. 절대 반대로 고르지 마세요!',
+    svg: `
+      <svg viewBox="0 0 680 190" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+        <rect x="0" y="0" width="680" height="190" rx="16" fill="#0f172a"/>
+        <rect x="26" y="64" width="216" height="58" rx="10" fill="#334155"/>
+        <text x="134" y="88" font-size="13" font-weight="800" fill="#e2e8f0" text-anchor="middle">선캄브리아 시대</text>
+        <text x="134" y="108" font-size="11" fill="#cbd5e1" text-anchor="middle">스트로마톨라이트 · 남세균</text>
+        <rect x="250" y="64" width="142" height="58" rx="10" fill="#0f766e"/>
+        <text x="321" y="88" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">고생대</text>
+        <text x="321" y="108" font-size="11" fill="#ccfbf1" text-anchor="middle">삼엽충 · 방추충</text>
+        <rect x="400" y="64" width="132" height="58" rx="10" fill="#b45309"/>
+        <text x="466" y="88" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">중생대</text>
+        <text x="466" y="108" font-size="11" fill="#fef3c7" text-anchor="middle">암모나이트 · 공룡</text>
+        <rect x="540" y="64" width="114" height="58" rx="10" fill="#1d4ed8"/>
+        <text x="597" y="88" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">신생대</text>
+        <text x="597" y="108" font-size="11" fill="#dbeafe" text-anchor="middle">화폐석 · 매머드</text>
+        <text x="396" y="46" font-size="11.5" font-weight="800" fill="#fb7185" text-anchor="middle">▼ 3차 대멸종(최대)</text>
+        <text x="536" y="46" font-size="11.5" font-weight="800" fill="#fbbf24" text-anchor="middle">▼ 5차 대멸종</text>
+        <text x="340" y="156" font-size="12.5" font-weight="700" fill="#38bdf8" text-anchor="middle">생물 다양성 = 유전적 다양성 + 종 다양성 + 생태계 다양성</text>
+      </svg>`
+  },
+
+  sci_redox_acid: {
+    title: '산화·환원 & 산·염기 중화 반응',
+    subtitle: '산소·전자의 이동 방향과 알짜 이온 반응식 H⁺ + OH⁻ → H₂O',
+    badge: '통합과학 · 변화와 다양성',
+    formula: '산화: 산소 얻음·전자 잃음  |  중화: H⁺ + OH⁻ → H₂O (발열)',
+    keyPoints: [
+      '산화와 환원은 항상 동시에 일어납니다(전자 잃는 쪽=산화, 전자 얻는 쪽=환원).',
+      '금속 반응성: Mg > Zn > Fe > Cu > Ag (반응성 큰 금속이 이온이 되며 산화!).',
+      '산(H⁺)+염기(OH⁻) 중화 반응 시 물이 생성되고 열(중화열)이 발생해 완전 중화점에서 온도가 가장 높습니다.'
+    ],
+    compareRows: [
+      ['구분', '산화', '환원'],
+      ['산소 이동', '산소를 얻음', '산소를 잃음'],
+      ['전자 이동', '전자를 잃음', '전자를 얻음'],
+      ['금속·이온 예', 'Mg → Mg²⁺ + 2e⁻', 'Cu²⁺ + 2e⁻ → Cu']
+    ],
+    examTrap: '전체 이온 수는 1가 산에 1가 염기를 넣을 때 중화점까지 일정하다가 중화점 이후 증가합니다(온도 최고점 = 중화점).',
+    svg: `
+      <svg viewBox="0 0 680 195" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+        <rect x="0" y="0" width="680" height="195" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <rect x="24" y="24" width="308" height="147" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+        <text x="178" y="50" font-size="14" font-weight="800" fill="#1e3a8a" text-anchor="middle">산화 · 환원 동시성</text>
+        <rect x="46" y="72" width="88" height="46" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="90" y="100" font-size="13" font-weight="800" fill="#1e40af" text-anchor="middle">Zn(산화)</text>
+        <rect x="222" y="72" width="88" height="46" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="266" y="100" font-size="13" font-weight="800" fill="#991b1b" text-anchor="middle">Cu²⁺(환원)</text>
+        <line x1="138" y1="95" x2="216" y2="95" stroke="#0f172a" stroke-width="2.5"/>
+        <polygon points="220,95 210,89 210,101" fill="#0f172a"/>
+        <text x="178" y="84" font-size="11.5" font-weight="800" fill="#0369a1" text-anchor="middle">전자 2e⁻ 이동</text>
+        <text x="178" y="148" font-size="11.5" font-weight="700" fill="#334155" text-anchor="middle">광합성·세포 호흡·철 제련 모두 산화·환원</text>
+
+        <rect x="348" y="24" width="308" height="147" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+        <text x="502" y="50" font-size="14" font-weight="800" fill="#92400e" text-anchor="middle">중화 반응 온도 그래프</text>
+        <line x1="382" y1="142" x2="626" y2="142" stroke="#475569" stroke-width="2"/>
+        <line x1="382" y1="68" x2="382" y2="142" stroke="#475569" stroke-width="2"/>
+        <polyline points="386,134 504,76 620,130" fill="none" stroke="#e11d48" stroke-width="3.2"/>
+        <circle cx="504" cy="76" r="5.5" fill="#e11d48"/>
+        <line x1="504" y1="76" x2="504" y2="142" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="504" y="158" font-size="11.5" font-weight="800" fill="#be123c" text-anchor="middle">중화점 (최고 온도 · 중성)</text>
+      </svg>`
+  },
+
+  sci_ecology: {
+    title: '생태계 평형 · 먹이 그물 & 엘니뇨',
+    subtitle: '에너지 피라미드(상위로 약 10% 전달)와 무역풍 약화(엘니뇨)',
+    badge: '통합과학 · 환경과 에너지',
+    formula: '생태계 안정성: 먹이 그물이 복잡할수록 평형 유지 유리',
+    keyPoints: [
+      '영양 단계가 올라갈수록 개체 수·생물량·에너지량은 피라미드처럼 감소합니다(대부분 열에너지로 방출).',
+      '일시적으로 1차 소비자가 늘어나면 생산자는 감소하고 2차 소비자는 증가한 뒤 서서히 평형을 회복합니다.',
+      '엘니뇨: 무역풍 약화 → 동태평양 용승 약화, 표층 수온↑, 해수면 높이↑, 동태평양 강수량↑(홍수).'
+    ],
+    compareRows: [
+      ['구분', '평상시', '엘니뇨', '라니냐'],
+      ['무역풍 세기', '보통', '약화', '강화'],
+      ['동태평양 수온', '차가움(용승 활발)', '상승(용승 약화)', '더 하강'],
+      ['동태평양 기상', '건조', '강수량↑(홍수)', '건조·가뭄']
+    ],
+    examTrap: '에너지와 물질을 구분하세요! 에너지는 "흐름(한 방향·열 방출)"이고, 탄소·질소 같은 물질은 "순환"합니다.',
+    svg: `
+      <svg viewBox="0 0 680 190" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+        <rect x="0" y="0" width="680" height="190" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <!-- 생태 피라미드 -->
+        <text x="175" y="34" font-size="13.5" font-weight="800" fill="#065f46" text-anchor="middle">생태 피라미드 (에너지 흐름)</text>
+        <polygon points="175,48 136,80 214,80" fill="#f43f5e"/>
+        <text x="175" y="72" font-size="10.5" font-weight="800" fill="#fff" text-anchor="middle">2차 소비자</text>
+        <polygon points="130,85 220,85 246,118 104,118" fill="#f59e0b"/>
+        <text x="175" y="106" font-size="11.5" font-weight="800" fill="#fff" text-anchor="middle">1차 소비자</text>
+        <polygon points="98,123 252,123 280,158 70,158" fill="#10b981"/>
+        <text x="175" y="145" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">생산자 (에너지 최대)</text>
+
+        <!-- 엘니뇨 비교 -->
+        <rect x="344" y="24" width="312" height="144" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+        <text x="500" y="50" font-size="13.5" font-weight="800" fill="#1e3a8a" text-anchor="middle">엘니뇨 (무역풍 약화)</text>
+        <text x="372" y="78" font-size="11.5" font-weight="800" fill="#0369a1">서태평양</text>
+        <text x="628" y="78" font-size="11.5" font-weight="800" fill="#b91c1c" text-anchor="end">동태평양</text>
+        <line x1="590" y1="90" x2="412" y2="90" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6,4"/>
+        <polygon points="408,90 418,84 418,96" fill="#64748b"/>
+        <text x="500" y="110" font-size="11.5" font-weight="700" fill="#334155" text-anchor="middle">따뜻한 해수 동쪽 이동 → 용승 약화</text>
+        <text x="372" y="142" font-size="11.5" font-weight="800" fill="#d97706">하강 기류(가뭄)</text>
+        <text x="628" y="142" font-size="11.5" font-weight="800" fill="#2563eb" text-anchor="end">상승 기류(홍수)</text>
+      </svg>`
+  },
+
+  sci_em_energy: {
+    title: '전자기 유도 · 전력 수송 · 에너지 전환',
+    subtitle: '패러데이 법칙, 손실 전력 P = I²R, 발전 방식과 신재생 에너지',
+    badge: '통합과학 · 환경과 에너지',
+    formula: 'P_송전 = V·I  |  P_손실 = I²·R  |  V₁ : V₂ = N₁ : N₂',
+    keyPoints: [
+      '코일 속 자기 선속이 변할 때 유도 전류가 흐릅니다(자석 빠르게 · 세게 · 감은 수↑ → 전류↑).',
+      '송전 전압(V)을 n배 높이면 송전 전류(I)가 1/n배가 되어 손실 전력(P_손실=I²R)이 1/n²배로 급감합니다.',
+      '화력·핵발전은 터빈을 돌려 전자기 유도로 발전하고, 태양광 발전은 광전 효과로 직접 전기 에너지를 생산합니다.'
+    ],
+    compareRows: [
+      ['핵심 공식', '의미', '감점 주의'],
+      ['V₁/V₂ = N₁/N₂', '변압기 전압비 = 감은 수비', '전력(V₁I₁ = V₂I₂)은 일정'],
+      ['P_손실 = I²R', '송전선 열손실 전력', 'V²/R에는 송전 전압 대입 금지!'],
+      ['에너지 효율', '유용한 에너지 / 공급 에너지', '항상 100% 미만(열손실)']
+    ],
+    examTrap: '손실 전력 P=V²/R에서 V는 "송전선 양단에 걸리는 전압 강하(IR)"이지 변전소의 송전 전압이 아닙니다! 항상 P=I²R을 먼저 쓰세요.',
+    svg: `
+      <svg viewBox="0 0 680 190" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+        <rect x="0" y="0" width="680" height="190" rx="16" fill="#0f172a"/>
+        ${[
+          { x: 26, w: 126, t: '발전소', d: '전자기 유도', c: '#0d9488' },
+          { x: 182, w: 136, t: '초고압 변전소', d: 'V n배 ↑ · I 1/n', c: '#2563eb' },
+          { x: 348, w: 148, t: '송전선 (저항 R)', d: '손실 I²R = 1/n²', c: '#dc2626' },
+          { x: 526, w: 128, t: '가정 · 학교', d: '220 V 강압', c: '#d97706' }
+        ].map(b => `
+          <rect x="${b.x}" y="54" width="${b.w}" height="74" rx="12" fill="${b.c}"/>
+          <text x="${b.x + b.w/2}" y="84" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${b.t}</text>
+          <text x="${b.x + b.w/2}" y="108" font-size="11.5" font-weight="700" fill="#f1f5f9" text-anchor="middle">${b.d}</text>
+        `).join('')}
+        <text x="167" y="96" font-size="18" font-weight="800" fill="#38bdf8" text-anchor="middle">→</text>
+        <text x="333" y="96" font-size="18" font-weight="800" fill="#38bdf8" text-anchor="middle">→</text>
+        <text x="511" y="96" font-size="18" font-weight="800" fill="#38bdf8" text-anchor="middle">→</text>
+        <text x="340" y="158" font-size="12.5" font-weight="700" fill="#fde047" text-anchor="middle">태양광(터빈 없음 · 광전 효과) vs 풍력·수력·화력·핵(터빈 → 전자기 유도)</text>
+      </svg>`
+  },
+
   // ==================== 국어 ====================
   kr_phonology: {
     title: '국어 음운 변동 4유형 핵심 파이프라인',
@@ -595,6 +796,11 @@ function getConceptInfographicForQuestion(q) {
   if (subj === '한국사') return CONCEPT_INFOGRAPHICS.hi_core;
 
   // 과학 세부 키워드 매칭
+  if (/전자기\s*유도|변압기|송전|손실\s*전력|태양광|풍력|핵발전|화력\s*발전|열효율|신재생/.test(txt)) return CONCEPT_INFOGRAPHICS.sci_em_energy;
+  if (/생태계|먹이\s*그물|피라미드|생산자|소비자|엘니뇨|라니냐|무역풍|용승|온실/.test(txt)) return CONCEPT_INFOGRAPHICS.sci_ecology;
+  if (/산화|환원|중화|산과\s*염기|pH|BTB|페놀프탈레인|지시약|알짜\s*이온/.test(txt)) return CONCEPT_INFOGRAPHICS.sci_redox_acid;
+  if (/지질\s*시대|화석|삼엽충|암모나이트|화폐석|대멸종|자연\s*선택|진화|생물\s*다양성/.test(txt)) return CONCEPT_INFOGRAPHICS.sci_evolution;
+  if (/지구\s*시스템|판의\s*경계|해령|해구|변환\s*단층|습곡\s*산맥|물\s*순환|탄소\s*순환|기권|수권|지권/.test(txt)) return CONCEPT_INFOGRAPHICS.sci_earth_sys;
   if (/수평|자유\s*낙하|중력\s*가속도|포물선|역학적|관성|충격량|운동량/.test(txt)) return CONCEPT_INFOGRAPHICS.sci_projectile;
   if (/빅뱅|우주배경복사|헬륨\s*원자핵|쿼크|스펙트럼|38만/.test(txt)) return CONCEPT_INFOGRAPHICS.sci_bigbang;
   if (/주계열|초거성|적색\s*거성|백색\s*왜성|초신성|핵융합|중성자별|블랙홀|별의\s*진화/.test(txt)) return CONCEPT_INFOGRAPHICS.sci_star;

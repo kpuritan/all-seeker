@@ -448,7 +448,7 @@ async function _qbFetchSubjectQuestions(subject) {
   if (client) {
     try {
       let merged = [];
-      for (let page = 0; page < 3; page++) {
+      for (let page = 0; page < 10; page++) {
         const from = page * 1000;
         const to = from + 999;
         const { data, error } = await client
@@ -472,7 +472,7 @@ async function _qbFetchSubjectQuestions(subject) {
   if (!rows.length && window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL && window.APP_CONFIG.SUPABASE_ANON_KEY) {
     try {
       let merged = [];
-      for (let page = 0; page < 3; page++) {
+      for (let page = 0; page < 10; page++) {
         const from = page * 1000;
         const to = from + 999;
         const url = `${window.APP_CONFIG.SUPABASE_URL}/rest/v1/questions?select=*&subject=eq.${encodeURIComponent(subject)}&order=exam_year.desc.nullslast,created_at.desc&offset=${from}&limit=1000`;
@@ -673,11 +673,11 @@ function _qbSourceBadge(q) {
 function _qbGetMatchingPool(subject = qbState.subject) {
   const all = qbState.dbCache[subject] || (QB_BUILTIN_BANK[subject] || []).map((r, i) => _qbNormalizeRow(r, i));
   const hasCourseMatches = !!(qbState.course && all.some(q => q.course === qbState.course));
-  const hasModernVerified = all.some(q => (!hasCourseMatches || q.course === qbState.course) && Number(q.exam_year) >= 2025);
+  const hasModernVerified = all.some(q => (!hasCourseMatches || q.course === qbState.course) && Number(q.exam_year) >= 2023);
   return all.filter(q => {
     if (hasCourseMatches && q.course !== qbState.course) return false;
-    // 2025 검수 고해상도 문항이 존재하는 과정은 구버전(2019~2021 저화질/오매칭) 문항을 자동 제외
-    if (hasModernVerified && !(Number(q.exam_year) >= 2025)) return false;
+    // 2022 개정 선별·검수 문항(2023·2025)이 존재하는 과정은 구버전(exam_year=null) 문항 자동 제외
+    if (hasModernVerified && !(Number(q.exam_year) >= 2023)) return false;
     if (qbState.selectedLevels.length && !qbState.selectedLevels.includes(q.level)) return false;
     if (qbState.typeFilter !== '전체' && q.type !== qbState.typeFilter) return false;
     if (qbState.sourceTypeFilter !== '전체') {
