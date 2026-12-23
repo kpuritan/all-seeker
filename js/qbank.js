@@ -450,15 +450,23 @@ async function _qbFetchSubjectQuestions(subject) {
   const client = (typeof authState !== 'undefined' && authState.client) ? authState.client : null;
   if (client) {
     try {
-      const { data, error } = await client
-        .from('questions')
-        .select('*')
-        .eq('subject', subject)
-        .order('exam_year', { ascending: false, nullsFirst: false })
-        .order('created_at', { ascending: false })
-        .limit(900);
-      if (!error && Array.isArray(data) && data.length) {
-        rows = data.map((r, i) => _qbNormalizeRow(r, i));
+      let merged = [];
+      for (let page = 0; page < 3; page++) {
+        const from = page * 1000;
+        const to = from + 999;
+        const { data, error } = await client
+          .from('questions')
+          .select('*')
+          .eq('subject', subject)
+          .order('exam_year', { ascending: false, nullsFirst: false })
+          .order('created_at', { ascending: false })
+          .range(from, to);
+        if (error || !Array.isArray(data) || !data.length) break;
+        merged = merged.concat(data);
+        if (data.length < 1000) break;
+      }
+      if (merged.length) {
+        rows = merged.map((r, i) => _qbNormalizeRow(r, i));
       }
     } catch (e) {
       console.warn('Supabase 문항 조회 실패:', e);
@@ -466,13 +474,20 @@ async function _qbFetchSubjectQuestions(subject) {
   }
   if (!rows.length && window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL && window.APP_CONFIG.SUPABASE_ANON_KEY) {
     try {
-      const url = `${window.APP_CONFIG.SUPABASE_URL}/rest/v1/questions?select=*&subject=eq.${encodeURIComponent(subject)}&order=exam_year.desc.nullslast,created_at.desc&limit=900`;
-      const res = await fetch(url, { headers: { apikey: window.APP_CONFIG.SUPABASE_ANON_KEY } });
-      if (res.ok) {
+      let merged = [];
+      for (let page = 0; page < 3; page++) {
+        const from = page * 1000;
+        const to = from + 999;
+        const url = `${window.APP_CONFIG.SUPABASE_URL}/rest/v1/questions?select=*&subject=eq.${encodeURIComponent(subject)}&order=exam_year.desc.nullslast,created_at.desc&offset=${from}&limit=1000`;
+        const res = await fetch(url, { headers: { apikey: window.APP_CONFIG.SUPABASE_ANON_KEY } });
+        if (!res.ok) break;
         const data = await res.json();
-        if (Array.isArray(data) && data.length) {
-          rows = data.map((r, i) => _qbNormalizeRow(r, i));
-        }
+        if (!Array.isArray(data) || !data.length) break;
+        merged = merged.concat(data);
+        if (data.length < 1000) break;
+      }
+      if (merged.length) {
+        rows = merged.map((r, i) => _qbNormalizeRow(r, i));
       }
     } catch (e) {
       console.warn('REST 문항 조회 실패:', e);
