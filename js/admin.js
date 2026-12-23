@@ -6,6 +6,7 @@ const adminState = {
   editingId: null,   // 수정 중인 자료 id (null이면 신규 등록)
   showForm: false,
   removeImages: {},  // 저장 때 지울 이미지 칸 (예: { af_thumb: true })
+  pendingFile: null, // 선택한 판매 파일(PDF/HWP) 백업 보관 (DOM 리렌더 대비)
   filesByProduct: {}, // { [productId]: { product_id, file_path, file_name } }
   filesLoading: false,
   filesLoadedForUser: null,
@@ -65,8 +66,7 @@ function renderAdminPage() {
           첫 자료를 등록하고 공개하면 데모 자료는 사라지고 등록한 자료만 보입니다.
         </div>` : ''}
 
-      ${adminState.message ? `
-        <div class="p-3 rounded-xl text-xs font-semibold ${adminState.messageType === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-teal-50 border border-teal-200 text-teal-800'}">${esc(adminState.message)}</div>` : ''}
+      <div id="adminMsgBanner" class="${adminState.message ? '' : 'hidden '}p-3 rounded-xl text-xs font-semibold ${adminState.messageType === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-teal-50 border border-teal-200 text-teal-800'}">${esc(adminState.message)}</div>
 
       ${adminState.showForm ? renderAdminForm(editing) : ''}
 
@@ -295,17 +295,72 @@ async function adminPreviewFile(productId) {
 }
 
 function adminOnSelectFile(input) {
-  const note = document.getElementById('af_file_selected');
-  if (!note) return;
   const f = input && input.files && input.files[0];
+  adminState.pendingFile = f || null;
+  adminRenderSelectedFileNote();
+}
+
+function adminRenderSelectedFileNote() {
+  const note = document.getElementById('af_file_selected');
+  const clearBtn = document.getElementById('af_file_clear_btn');
+  if (!note) return;
+  const f = adminState.pendingFile;
   if (!f) {
     note.textContent = '';
     note.classList.add('hidden');
+    if (clearBtn) clearBtn.classList.add('hidden');
     return;
   }
   const mb = (f.size / (1024 * 1024)).toFixed(2);
   note.textContent = `선택된 새 파일: ${f.name} (${mb} MB) — 저장 버튼을 눌러야 반영됩니다.`;
   note.classList.remove('hidden');
+  if (clearBtn) clearBtn.classList.remove('hidden');
+}
+
+function adminClearSelectedFile() {
+  const input = document.getElementById('af_file');
+  if (input) input.value = '';
+  adminState.pendingFile = null;
+  adminRenderSelectedFileNote();
+}
+
+function adminSetSelectedFile(file) {
+  if (!file) return;
+  const name = String(file.name || '').toLowerCase();
+  if (!/\.(pdf|hwp|hwpx)$/.test(name)) {
+    showToast('PDF, HWP, HWPX 파일만 업로드할 수 있습니다.', 'error');
+    return;
+  }
+  adminState.pendingFile = file;
+  const input = document.getElementById('af_file');
+  if (input) {
+    try {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+    } catch (_e) {
+      // DataTransfer 미지원 브라우저라도 adminState.pendingFile 로 정상 업로드됨
+    }
+  }
+  adminRenderSelectedFileNote();
+  showToast(`파일이 선택되었습니다: ${file.name}`, 'success');
+}
+
+function adminUpdateBanner(text, type) {
+  adminSetMessage(text, type);
+  const el = document.getElementById('adminMsgBanner');
+  if (!el) return;
+  if (!text) {
+    el.textContent = '';
+    el.className = 'hidden p-3 rounded-xl text-xs font-semibold';
+    return;
+  }
+  el.textContent = text;
+  el.className = 'p-3 rounded-xl text-xs font-semibold ' + (
+    type === 'error'
+      ? 'bg-red-50 border border-red-200 text-red-700'
+      : 'bg-teal-50 border border-teal-200 text-teal-800'
+  );
 }
 
 function adminNotice(text) {
@@ -451,8 +506,18 @@ function renderAdminForm(p) {
         <div>
           <label class="${label}">판매 파일 (PDF/HWP, 비공개 저장)</label>
           ${p ? `<div id="af_current_file_box">${renderAdminCurrentFileBox(p.id)}</div>` : ''}
-          <input id="af_file" type="file" accept=".pdf,.hwp,.hwpx" onchange="adminOnSelectFile(this)" class="${input} bg-slate-50">
-          <p id="af_file_selected" class="hidden text-[11px] font-bold text-[#0095C2] mt-1"></p>
+          <div id="af_file_dropzone" data-file-dropzone="af_file"
+               onclick="document.getElementById('af_file').click()"
+               class="border-2 border-dashed border-slate-300 hover:border-[#00B0E1] rounded-xl p-3 bg-slate-50 hover:bg-[#EEFBFE]/50 transition cursor-pointer">
+            <input id="af_file" type="file" accept=".pdf,application/pdf,.hwp,.hwpx"
+                   onclick="event.stopPropagation()" onchange="adminOnSelectFile(this)"
+                   class="w-full text-xs text-slate-700 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#1A365D] file:text-white hover:file:bg-slate-800 cursor-pointer">
+            <p class="text-[11px] text-slate-500 mt-1.5">파일을 여기로 끌어다 놓거나 위 버튼으로 선택하세요.</p>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-1">
+            <p id="af_file_selected" class="${adminState.pendingFile ? '' : 'hidden '}text-[11px] font-bold text-[#0095C2]">${adminState.pendingFile ? `선택된 새 파일: ${esc(adminState.pendingFile.name)} (${(adminState.pendingFile.size / (1024 * 1024)).toFixed(2)} MB) — 저장 버튼을 눌러야 반영됩니다.` : ''}</p>
+            <button id="af_file_clear_btn" type="button" onclick="adminClearSelectedFile()" class="${adminState.pendingFile ? '' : 'hidden '}text-[11px] text-red-500 font-semibold underline shrink-0">선택 취소</button>
+          </div>
           <p class="text-[11px] text-slate-400 mt-1">무료 플랜은 파일 1개 최대 50MB입니다. 구매자에게만 제공됩니다.</p>
         </div>
       </div>
@@ -479,6 +544,7 @@ function adminOpenForm(id) {
   adminState.editingId = id;
   adminState.showForm = true;
   adminState.removeImages = {};
+  adminState.pendingFile = null;
   adminSetMessage('');
   renderApp();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -495,6 +561,7 @@ function adminCloseForm() {
   adminState.showForm = false;
   adminState.editingId = null;
   adminState.removeImages = {};
+  adminState.pendingFile = null;
   renderApp();
 }
 
@@ -503,15 +570,37 @@ function adminFileExt(name) {
   return ext || 'bin';
 }
 
+function adminGuessContentType(file) {
+  if (file && file.type) return file.type;
+  const ext = adminFileExt((file && file.name) || '');
+  if (ext === 'pdf') return 'application/pdf';
+  if (ext === 'hwp' || ext === 'hwpx') return 'application/octet-stream';
+  if (ext === 'png') return 'image/png';
+  if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+  if (ext === 'webp') return 'image/webp';
+  return 'application/octet-stream';
+}
+
 async function adminUpload(bucket, file, folder) {
   const MAX = 50 * 1024 * 1024;
-  if (file.size > MAX) throw new Error('파일이 50MB를 넘습니다. (무료 플랜 한도)');
+  if (file.size > MAX) throw new Error('파일이 50MB를 넘습니다. (무료 플랜 한도: 용량을 줄여 다시 올려주세요)');
   const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${adminFileExt(file.name)}`;
   const { error } = await authState.client.storage.from(bucket).upload(path, file, {
-    upsert: false,
-    contentType: file.type || undefined
+    upsert: true,
+    contentType: adminGuessContentType(file)
   });
-  if (error) throw new Error('파일 업로드 실패: ' + error.message);
+  if (error) {
+    const raw = error.message || String(error);
+    let hint = '';
+    if (/row-level security|permission|unauthorized|not authorized/i.test(raw)) {
+      hint = ' (관리자 권한 확인 필요: 다시 로그인하거나 Supabase profiles.role이 admin인지 확인해주세요)';
+    } else if (/size|exceeded|too large|payload/i.test(raw)) {
+      hint = ' (파일 용량이 제한을 초과했습니다. 50MB 이하 PDF로 올려주세요)';
+    } else if (/mime|type/i.test(raw)) {
+      hint = ' (허용되지 않는 파일 형식으로 차단되었습니다)';
+    }
+    throw new Error('파일 업로드 실패: ' + raw + hint);
+  }
   return path;
 }
 
@@ -522,9 +611,12 @@ async function adminSaveProduct(e) {
   const $ = id => document.getElementById(id);
 
   adminState.busy = true;
-  adminSetMessage('저장 중입니다...');
   const btn = $('af_submit');
-  if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+  const setProgress = (msg) => {
+    adminUpdateBanner(msg, 'info');
+    if (btn) { btn.disabled = true; btn.textContent = msg; }
+  };
+  setProgress('자료 저장 중...');
 
   try {
     const price = parseInt($('af_price').value, 10);
@@ -540,6 +632,7 @@ async function adminSaveProduct(e) {
       if (adminState.removeImages[`af_s${n}_img`]) img = '';
       const imgFile = $(`af_s${n}_img`).files[0];
       if (imgFile) {
+        setProgress(`미리보기 ${n} 이미지 업로드 중...`);
         const path = await adminUpload('previews', imgFile, 'samples');
         img = client.storage.from('previews').getPublicUrl(path).data.publicUrl;
       }
@@ -575,12 +668,14 @@ async function adminSaveProduct(e) {
 
     const thumbFile = $('af_thumb').files[0];
     if (thumbFile) {
+      setProgress('표지 이미지 업로드 중...');
       const path = await adminUpload('previews', thumbFile, 'thumbs');
       row.thumbnail = client.storage.from('previews').getPublicUrl(path).data.publicUrl;
     } else if (adminState.removeImages['af_thumb']) {
       row.thumbnail = null;
     }
 
+    setProgress('자료 정보 저장 중...');
     let productId = adminState.editingId;
     if (productId) {
       const { error } = await client.from('products').update(row).eq('id', productId);
@@ -589,10 +684,14 @@ async function adminSaveProduct(e) {
       const { data, error } = await client.from('products').insert(row).select('id').single();
       if (error) throw new Error('저장 실패: ' + error.message);
       productId = data.id;
+      // 이후 파일 업로드가 실패해 재시도해도 같은 자료가 중복 생성되지 않도록 저장된 id를 기억합니다.
+      adminState.editingId = productId;
     }
 
-    const file = $('af_file').files[0];
+    const fileInputEl = $('af_file');
+    const file = (fileInputEl && fileInputEl.files && fileInputEl.files[0]) || adminState.pendingFile;
     if (file) {
+      setProgress(`PDF/HWP 파일 업로드 중... (${file.name})`);
       const { data: old } = await client.from('product_files').select('file_path').eq('product_id', productId).maybeSingle();
       const filePath = await adminUpload('materials', file, productId);
       const { error: fErr } = await client.from('product_files').upsert({
@@ -600,17 +699,26 @@ async function adminSaveProduct(e) {
       });
       if (fErr) throw new Error('파일 정보 저장 실패: ' + fErr.message);
       adminState.filesByProduct[productId] = { product_id: productId, file_path: filePath, file_name: file.name };
-      if (old && old.file_path) await client.storage.from('materials').remove([old.file_path]);
+      if (old && old.file_path && old.file_path !== filePath) {
+        await client.storage.from('materials').remove([old.file_path]);
+      }
     }
 
     adminState.showForm = false;
     adminState.editingId = null;
+    adminState.pendingFile = null;
     adminSetMessage('저장되었습니다.', 'success');
+    if (typeof showToast === 'function') showToast('자료가 성공적으로 저장되었습니다.', 'success');
     await loadCatalog();
   } catch (err) {
+    const errMsg = (err && err.message) ? err.message : String(err);
+    console.error('관리자 자료 저장 실패:', err);
     adminState.busy = false;
-    adminSetMessage(err.message || String(err), 'error');
-    renderApp();
+    // renderApp()을 호출하면 입력 중인 내용과 선택한 PDF가 날아가므로 배너와 버튼만 복구합니다.
+    adminUpdateBanner(errMsg, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = '저장'; }
+    if (typeof showToast === 'function') showToast(errMsg, 'error');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   } finally {
     adminState.busy = false;
   }
@@ -720,10 +828,19 @@ document.addEventListener('paste', (e) => {
 });
 
 document.addEventListener('dragover', (e) => {
-  if (e.target.closest && e.target.closest('[data-paste-zone]')) e.preventDefault();
+  if (e.target.closest && (e.target.closest('[data-paste-zone]') || e.target.closest('[data-file-dropzone]'))) {
+    e.preventDefault();
+  }
 });
 
 document.addEventListener('drop', (e) => {
+  const fileZone = e.target.closest && e.target.closest('[data-file-dropzone]');
+  if (fileZone) {
+    e.preventDefault();
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) adminSetSelectedFile(f);
+    return;
+  }
   const zone = e.target.closest && e.target.closest('[data-paste-zone]');
   if (!zone) return;
   e.preventDefault();

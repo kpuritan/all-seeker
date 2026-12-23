@@ -2027,11 +2027,14 @@ function renderSellerDashboardTabContent() {
               id="fileDropzone"
               class="border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-2xl p-6 text-center bg-slate-50 hover:bg-teal-50/30 transition cursor-pointer"
               onclick="document.getElementById('fileUploadInput').click()"
+              ondragover="event.preventDefault(); this.classList.add('border-teal-500','bg-teal-50/50');"
+              ondragleave="this.classList.remove('border-teal-500','bg-teal-50/50');"
+              ondrop="event.preventDefault(); this.classList.remove('border-teal-500','bg-teal-50/50'); handleFileDropped(event);"
             >
               <i data-lucide="upload-cloud" class="w-8 h-8 text-teal-600 mx-auto mb-2"></i>
               <div class="font-bold text-slate-700" id="uploadFileName">파일을 드래그하거나 클릭하여 업로드하세요</div>
-              <p class="text-slate-400 text-xs mt-1">PDF, HWP, HWPX 파일 지원 (최대 100MB)</p>
-              <input type="file" id="fileUploadInput" class="hidden" accept=".pdf,.hwp,.hwpx" onchange="handleFileSelected(this)">
+              <p class="text-slate-400 text-xs mt-1">PDF, HWP, HWPX 파일 지원 (최대 50MB)</p>
+              <input type="file" id="fileUploadInput" class="hidden" accept=".pdf,application/pdf,.hwp,.hwpx" onclick="event.stopPropagation()" onchange="handleFileSelected(this)">
             </div>
           </div>
 
@@ -2240,8 +2243,28 @@ function handleFileSelected(input) {
   }
 }
 
+function handleFileDropped(e) {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (!f) return;
+  const input = document.getElementById('fileUploadInput');
+  if (input) {
+    try {
+      const dt = new DataTransfer();
+      dt.items.add(f);
+      input.files = dt.files;
+    } catch (_err) {}
+  }
+  const label = document.getElementById('uploadFileName');
+  if (label) label.textContent = `선택된 파일: ${f.name} (${(f.size / 1024 / 1024).toFixed(1)}MB)`;
+}
+
 function handleUploadSubmit(e) {
   e.preventDefault();
+  if (typeof isAdminUser === 'function' && isAdminUser()) {
+    showToast('실제 판매 파일 등록은 상단 [관리자] 페이지에서 진행해주세요.', 'info');
+    navigateTo('admin');
+    return;
+  }
   const title = document.getElementById('uploadTitle').value;
   const grade = document.getElementById('uploadGrade').value;
   const area = document.getElementById('uploadArea').value;
