@@ -667,6 +667,9 @@ function _qbSourceBadge(q) {
   if (q && (q.source_type === '쌍둥이변형' || q.twin_index > 0)) {
     return `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-violet-100 text-violet-700 border border-violet-200">쌍둥이 ${q.twin_index ? `#${q.twin_index}` : '변형'}</span>`;
   }
+  if (q && q.source_type === '핵심변형') {
+    return `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-emerald-600 text-white">핵심변형</span>`;
+  }
   return `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#1A365D] text-white">기출</span>`;
 }
 
