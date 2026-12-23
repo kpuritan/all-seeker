@@ -448,7 +448,7 @@ async function _qbFetchSubjectQuestions(subject) {
   if (client) {
     try {
       let merged = [];
-      for (let page = 0; page < 10; page++) {
+      for (let page = 0; page < 20; page++) {
         const from = page * 1000;
         const to = from + 999;
         const { data, error } = await client
@@ -457,6 +457,7 @@ async function _qbFetchSubjectQuestions(subject) {
           .eq('subject', subject)
           .order('exam_year', { ascending: false, nullsFirst: false })
           .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
           .range(from, to);
         if (error || !Array.isArray(data) || !data.length) break;
         merged = merged.concat(data);
