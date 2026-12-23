@@ -115,33 +115,72 @@ const QB_UNIT_TREE = {
 // 전과목 내장 고품질 문항 은행 (DB 미수록 과목도 즉시 실전/강의모드 체험 가능)
 const QB_BUILTIN_BANK = {
   '국어': [
-    { id: 'kr_01', subject: '국어', grade: '고1', unit: '1. 문학의 이해와 감상', level: '중', type: '객관식',
+    { id: 'kr_01', subject: '국어', grade: '고1', unit: '1. 문학의 이해와 감상', level: '중', type: '객관식', source_type: '학교기출', twin_index: 0,
       passage: '산산이 부서진 이름이여!\n허공중에 헤어진 이름이여!\n불러도 주인 없는 이름이여!\n부르다가 내가 죽을 이름이여!',
       stem: '위 시의 표현상 특징으로 가장 적절한 것은?',
       choices: ['① 영탄적 어조와 반복을 통해 상실의 슬픔을 심화하고 있다.', '② 계절의 순환을 바탕으로 재회의 확신을 드러내고 있다.', '③ 반어적 표현으로 대상에 대한 냉소적 태도를 부각한다.', '④ 대화체를 사용하여 화자와 청자 사이의 갈등을 해소한다.', '⑤ 색채 대비를 통해 화자의 달관적 자세를 형상화한다.'],
       answer: '①',
       explanation: '"~이여!"라는 영탄적 종결 어미와 "이름이여!"의 반복을 통해 임을 잃은 화자의 절절한 슬픔과 그리움을 강조하고 있습니다.',
       avoidTip: '② 재회에 대한 확신이나 ⑤ 달관적 태도는 이 시의 격정적 비탄과 정반대입니다. 감탄사/반복이 보이면 먼저 영탄적 어조를 확인하세요.' },
-    { id: 'kr_02', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '중', type: '객관식',
+    { id: 'kr_01_t1', subject: '국어', grade: '고1', unit: '1. 문학의 이해와 감상', level: '중', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_01', twin_index: 1,
+      passage: '산산이 부서진 이름이여!\n허공중에 헤어진 이름이여!\n불러도 주인 없는 이름이여!\n부르다가 내가 죽을 이름이여!',
+      stem: '[쌍둥이 1] 위 시에 쓰인 반복의 효과로 가장 적절한 것은?',
+      choices: ['① 화자의 격앙된 슬픔과 간절한 그리움을 고조시킨다.', '② 시적 대상에 대한 원망을 희극적으로 완화한다.', '③ 사건의 시간적 진행 과정을 객관적으로 설명한다.', '④ 자연물의 속성을 통해 현실 도피 의식을 나타낸다.', '⑤ 반어적 상황을 제시하여 독자의 웃음을 유발한다.'],
+      answer: '①',
+      explanation: '‘이름이여’의 반복은 대상 부재에 대한 화자의 격앙된 슬픔과 간절한 정서를 심화합니다.',
+      avoidTip: '시에서의 반복은 주로 운율 형성과 정서 강조 효과를 낳습니다. 희극적·객관적 설명과는 거리가 멉니다.' },
+    { id: 'kr_01_t2', subject: '국어', grade: '고1', unit: '1. 문학의 이해와 감상', level: '중', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_01', twin_index: 2,
+      passage: '산산이 부서진 이름이여!\n허공중에 헤어진 이름이여!\n불러도 주인 없는 이름이여!\n부르다가 내가 죽을 이름이여!',
+      stem: '[쌍둥이 2] 위 시의 화자가 처한 상황과 태도로 옳은 것은?',
+      choices: ['① 사랑하는 대상의 부재를 절실하게 탄식하고 있다.', '② 과거를 잊고 새로운 출발을 담담하게 다짐한다.', '③ 타인과의 화해를 기대하며 차분히 기다린다.', '④ 자연 속 은거 생활의 평온함을 예찬한다.', '⑤ 현실의 부조리를 풍자하며 비판을 가한다.'],
+      answer: '①',
+      explanation: '임의 이름이 산산이 부서지고 주인 없다고 표현한 것에서 대상의 상실과 절실한 탄식이 드러납니다.',
+      avoidTip: '‘담담한 다짐’, ‘평온함 예찬’처럼 차분한 태도를 고르는 오답 함정에 주의하세요.' },
+    { id: 'kr_01_t3', subject: '국어', grade: '고1', unit: '1. 문학의 이해와 감상', level: '중상', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_01', twin_index: 3,
+      passage: '산산이 부서진 이름이여!\n허공중에 헤어진 이름이여!\n불러도 주인 없는 이름이여!\n부르다가 내가 죽을 이름이여!',
+      stem: '[쌍둥이 3] 위 시의 어조와 가장 유사한 표현 방식은?',
+      choices: ['① 가노라 삼각산아 다시 보자 한강수야!', '② 내일은 맑은 날씨가 이어질 전망이다.', '③ 이 도표는 연도별 인구 변화를 보여 준다.', '④ 학생은 교칙을 성실히 준수해야 한다.', '⑤ 실험 결과 온도가 5℃ 상승하였다.'],
+      answer: '①',
+      explanation: '①번 역시 호격 조사(~아, ~야)와 영탄적 어조를 통해 화자의 절절한 감정을 직접 드러냅니다.',
+      avoidTip: '②~⑤는 모두 객관적 정보 전달이나 규범 진술로, 서정적·영탄적 어조와 구분됩니다.' },
+    { id: 'kr_02', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '중', type: '객관식', source_type: '학교기출', twin_index: 0,
       stem: '다음 중 ‘국물[궁물]’과 동일한 유형의 음운 변동이 일어나는 단어는?',
       choices: ['① 신라[실라]', '② 칼날[칼랄]', '③ 밥물[밤물]', '④ 같이[가치]', '⑤ 좋소[조ː쏘]'],
       answer: '③',
       explanation: '‘국물[궁물]’은 파열음 ㄱ이 뒤의 비음 ㅁ을 만나 비음 ㅇ으로 바뀌는 비음화(교체)입니다. ‘밥물[밤물]’ 역시 ㅂ→ㅁ으로 비음화됩니다.',
       avoidTip: '① 신라·② 칼날은 유음화, ④ 같이는 구개음화, ⑤ 좋소는 거센소리되기(또는 탈락·된소리되기)입니다. 모두 같은 ‘교체’라도 세부 명칭을 구별해야 합니다.' },
-    { id: 'kr_03', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '중상', type: '객관식',
+    { id: 'kr_02_t1', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '중', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_02', twin_index: 1,
+      stem: '[쌍둥이 1] 다음 중 ‘먹는[멍는]’과 같은 음운 변동이 일어나는 예는?',
+      choices: ['① 닫는[단는]', '② 설날[설랄]', '③ 해돋이[해도지]', '④ 입학[이팍]', '⑤ 놓아[노아]'],
+      answer: '①',
+      explanation: '‘먹는[멍는]’과 ‘닫는[단는]’은 모두 앞의 파열음이 뒤의 비음 ㄴ을 만나 비음으로 바뀌는 비음화(교체)입니다.',
+      avoidTip: '설날(유음화), 해돋이(구개음화), 입학(축약), 놓아(ㅎ 탈락)와 혼동하지 않도록 조음 방법을 함께 확인하세요.' },
+    { id: 'kr_02_t2', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '중상', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_02', twin_index: 2,
+      stem: '[쌍둥이 2] ‘작년[장년]’과 음운 변동의 결과 음운 개수 변화가 같은 것은?',
+      choices: ['① 옳지[올치]', '② 좋다[조타]', '③ 난로[날로]', '④ 솜이불[솜니불]', '⑤ 값어치[가버치]'],
+      answer: '③',
+      explanation: '‘작년[장년]’(비음화)과 ‘난로[날로]’(유음화)는 모두 교체이므로 음운 개수 변화가 0입니다.',
+      avoidTip: '축약(옳지, 좋다)과 탈락(값어치)은 −1, 첨가(솜이불)는 +1입니다. 변동 전후 개수를 직접 세어 보세요.' },
+    { id: 'kr_02_t3', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '상', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_02', twin_index: 3,
+      stem: '[쌍둥이 3] 비음화가 적용되는 표준 발음의 짝으로 옳지 않은 것은?',
+      choices: ['① 국밥 → [궁밥]', '② 깎는 → [깡는]', '③ 독립 → [동닙]', '④ 백로 → [뱅노]', '⑤ 앞마당 → [암마당]'],
+      answer: '①',
+      explanation: '‘국밥’은 비음 환경이 아니므로 된소리되기만 적용되어 [국빱]으로 발음됩니다.',
+      avoidTip: '비음화는 반드시 뒤(또는 앞)에 비음 ㄴ·ㅁ이 있을 때 일어납니다. ‘ㄱ+ㅂ’은 비음화가 아닌 된소리되기입니다.' },
+    { id: 'kr_03', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '중상', type: '객관식', source_type: '학교기출', twin_index: 0,
       stem: '표준 발음법에 따른 음운 변동의 결과가 옳지 않은 것은?',
       choices: ['① 닫히다 → [다치다]', '② 흙하고 → [흑카고]', '③ 꽂히다 → [꼬치다]', '④ 읊조리다 → [읍쪼리다]', '⑤ 낯익다 → [나딕따]'],
       answer: '⑤',
       explanation: '‘낯익다’는 음절의 끝소리 규칙(ㅊ→ㄷ) 후 앞말에 ㄴ이 첨가되어 [낟닉따], 다시 비음화로 [난닉따]로 발음됩니다.',
       avoidTip: '합성어·파생어에서 앞말이 자음으로 끝나고 뒷말이 ‘이·야·여·요·유’로 시작하면 ㄴ 첨가 가능성이 높습니다. 끝소리 규칙만 적용하고 멈추지 마세요!' },
-    { id: 'kr_04', subject: '국어', grade: '고1', unit: '2. 독서의 방법', level: '하', type: '객관식',
+    { id: 'kr_04', subject: '국어', grade: '고1', unit: '2. 독서의 방법', level: '하', type: '객관식', source_type: '학교기출', twin_index: 0,
       passage: '어떤 주장이 타당성을 갖추려면 주장을 뒷받침하는 근거가 사실에 부합하고(신뢰성), 주장과 논리적으로 긴밀히 연결되며(관련성), 주장을 충분히 입증할 만한 양적·질적 수준을 지녀야 한다(충분성).',
       stem: '위 글의 내용과 일치하지 않는 것은?',
       choices: ['① 논증 평가에는 근거의 신뢰성이 고려된다.', '② 근거와 주장의 논리적 연결은 관련성에 해당한다.', '③ 사실과 다른 자료라도 양이 많으면 타당하다.', '④ 근거의 양적·질적 수준은 충분성과 연결된다.', '⑤ 타당한 논증은 여러 평가 기준을 충족해야 한다.'],
       answer: '③',
       explanation: '근거가 사실에 부합하는지(신뢰성)가 전제되어야 하므로, 사실과 다른 자료는 양이 많아도 타당하지 않습니다.',
       avoidTip: '독서 내용 일치 문항은 “~라도 ~하다” 같은 극단적 양보 표현에 오답 함정이 숨어 있는 경우가 매우 많습니다.' },
-    { id: 'kr_05', subject: '국어', grade: '고1', unit: '4. 화법과 작문', level: '상', type: '서술형',
+    { id: 'kr_05', subject: '국어', grade: '고1', unit: '4. 화법과 작문', level: '상', type: '서술형', source_type: '학교기출', twin_index: 0,
       stem: '대화의 협력 원리 중 ‘관련성의 격률’과 ‘양의 격률’의 의미를 각각 한 문장으로 서술하시오.',
       choices: [],
       answer: '관련성의 격률: 대화의 맥락과 주제에 맞는 말을 하라. / 양의 격률: 대화 목적에 필요한 만큼의 정보만 제공하라.',
@@ -280,11 +319,13 @@ const qbState = {
   targetCount: 10,
   selectedLevels: ['하', '중', '중상', '상'],
   typeFilter: '전체',
+  sourceTypeFilter: '전체', // '전체' | '학교기출' | '쌍둥이변형'
+  twinBundle: 0, // 0 개별 | 1 기출+쌍둥이1 | 2 기출+쌍둥이2 | 3 기출+쌍둥이3
   sortMode: 'balanced', // 'balanced' | 'level' | 'random'
 
   draftQuestions: [],
   activeQIdx: 0,
-  candidateTab: 'same', // 'same' | 'all' | 'hard'
+  candidateTab: 'twins', // 'twins' | 'same' | 'all' | 'hard'
   candidateSearch: '',
   showAllSolInStep2: false,
 
@@ -376,6 +417,15 @@ function _qbNormalizeRow(row, idx = 0) {
     grade: row.grade || '고1',
     course: row.course || '',
     unit: row.unit || '',
+    sub_unit: row.sub_unit || '',
+    school_name: row.school_name || '',
+    exam_year: row.exam_year || null,
+    semester: row.semester || '',
+    source_type: row.source_type || (row.twin_index > 0 ? '쌍둥이변형' : '학교기출'),
+    parent_question_id: row.parent_question_id || null,
+    twin_index: Number(row.twin_index) || 0,
+    concept_tag: row.concept_tag || '',
+    concept_card: row.concept_card || null,
     level: QB_LEVELS.includes(row.level) ? row.level : '중',
     type: row.type || '객관식',
     passage: row.passage || '',
@@ -385,7 +435,7 @@ function _qbNormalizeRow(row, idx = 0) {
     explanation: row.explanation || '교과 핵심 원리를 적용하여 풀이합니다.',
     image_url: row.image_url || ''
   };
-  normalized.avoidTip = _qbMakeAvoidTip(row.avoidTip ? row : normalized);
+  normalized.avoidTip = _qbMakeAvoidTip(row.avoidTip || row.avoid_tip ? { ...normalized, avoidTip: row.avoidTip || row.avoid_tip } : normalized);
   return normalized;
 }
 
@@ -402,9 +452,9 @@ async function _qbFetchSubjectQuestions(subject) {
     try {
       const { data, error } = await client
         .from('questions')
-        .select('id,subject,grade,course,unit,passage,level,type,stem,choices,answer,explanation,image_url')
+        .select('*')
         .eq('subject', subject)
-        .limit(250);
+        .limit(300);
       if (!error && Array.isArray(data) && data.length) {
         rows = data.map((r, i) => _qbNormalizeRow(r, i));
       }
@@ -414,7 +464,7 @@ async function _qbFetchSubjectQuestions(subject) {
   }
   if (!rows.length && window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL && window.APP_CONFIG.SUPABASE_ANON_KEY) {
     try {
-      const url = `${window.APP_CONFIG.SUPABASE_URL}/rest/v1/questions?select=id,subject,grade,course,unit,passage,level,type,stem,choices,answer,explanation,image_url&subject=eq.${encodeURIComponent(subject)}&limit=250`;
+      const url = `${window.APP_CONFIG.SUPABASE_URL}/rest/v1/questions?select=*&subject=eq.${encodeURIComponent(subject)}&limit=300`;
       const res = await fetch(url, { headers: { apikey: window.APP_CONFIG.SUPABASE_ANON_KEY } });
       if (res.ok) {
         const data = await res.json();
@@ -564,13 +614,56 @@ function _qbGetAvailableCourses() {
   return [];
 }
 
+function _qbGetTwinsFor(targetQ, all) {
+  if (!targetQ || !Array.isArray(all)) return [];
+  const rootId = targetQ.parent_question_id || targetQ.id;
+  // 1. DB에 명시된 진짜 쌍둥이 변형 문항 우선 매칭
+  const explicit = all
+    .filter(q => q.id !== targetQ.id && (q.parent_question_id === rootId || q.id === targetQ.parent_question_id))
+    .sort((a, b) => (a.twin_index || 0) - (b.twin_index || 0));
+  if (explicit.length >= 3) return explicit.slice(0, 3);
+
+  // 2. 부족할 경우 같은 단원/유사 키워드 문항으로 자동 3문항 페어링
+  const used = new Set([targetQ.id, ...explicit.map(x => x.id)]);
+  const tokens = String(`${targetQ.unit || ''} ${targetQ.stem || ''}`)
+    .replace(/[^\uAC00-\uD7A3a-zA-Z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length >= 2);
+  const scored = all
+    .filter(q => !used.has(q.id))
+    .map(q => {
+      let score = 0;
+      if (targetQ.unit && q.unit && (q.unit === targetQ.unit || q.unit.includes(targetQ.unit) || targetQ.unit.includes(q.unit))) score += 10;
+      if (q.level === targetQ.level) score += 2;
+      const hay = `${q.unit || ''} ${q.stem || ''}`;
+      for (const tk of tokens) {
+        if (hay.includes(tk)) score += 1;
+      }
+      return { q, score };
+    })
+    .sort((a, b) => b.score - a.score);
+  return [...explicit, ...scored.slice(0, 3 - explicit.length).map(x => x.q)];
+}
+
+function _qbSourceBadge(q) {
+  if (q && (q.source_type === '쌍둥이변형' || q.twin_index > 0)) {
+    return `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-violet-100 text-violet-700 border border-violet-200">쌍둥이 ${q.twin_index ? `#${q.twin_index}` : '변형'}</span>`;
+  }
+  return `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#1A365D] text-white">기출</span>`;
+}
+
 function _qbGetMatchingPool(subject = qbState.subject) {
   const all = qbState.dbCache[subject] || (QB_BUILTIN_BANK[subject] || []).map((r, i) => _qbNormalizeRow(r, i));
   return all.filter(q => {
     if (qbState.selectedLevels.length && !qbState.selectedLevels.includes(q.level)) return false;
     if (qbState.typeFilter !== '전체' && q.type !== qbState.typeFilter) return false;
+    if (qbState.sourceTypeFilter !== '전체') {
+      const isTwin = (q.source_type === '쌍둥이변형' || q.twin_index > 0);
+      if (qbState.sourceTypeFilter === '쌍둥이변형' && !isTwin) return false;
+      if (qbState.sourceTypeFilter === '학교기출' && isTwin) return false;
+    }
     if (qbState.selectedSubs.length) {
-      const unitTxt = `${q.unit || ''} ${q.course || ''} ${q.stem || ''}`;
+      const unitTxt = `${q.unit || ''} ${q.sub_unit || ''} ${q.course || ''} ${q.stem || ''}`;
       const majHits = [];
       for (const m of _qbGetCurrentMajors()) {
         if (m.subs.some(s => qbState.selectedSubs.includes(s))) {
@@ -736,8 +829,32 @@ async function qbGoToStep2() {
     pool = out;
   }
 
-  qbState.draftQuestions = pool.slice(0, qbState.targetCount).map((q, i) => _qbNormalizeRow(q, i));
+  if (qbState.twinBundle > 0) {
+    const origins = pool.filter(q => !(q.source_type === '쌍둥이변형' || q.twin_index > 0));
+    const baseList = origins.length ? origins : pool;
+    const bundled = [];
+    const seen = new Set();
+    for (const orig of baseList) {
+      if (bundled.length >= qbState.targetCount) break;
+      if (!seen.has(orig.id)) {
+        bundled.push(orig);
+        seen.add(orig.id);
+      }
+      const twins = _qbGetTwinsFor(orig, all).slice(0, qbState.twinBundle);
+      for (const tw of twins) {
+        if (bundled.length >= qbState.targetCount) break;
+        if (!seen.has(tw.id)) {
+          bundled.push(tw);
+          seen.add(tw.id);
+        }
+      }
+    }
+    qbState.draftQuestions = bundled.map((q, i) => _qbNormalizeRow(q, i));
+  } else {
+    qbState.draftQuestions = pool.slice(0, qbState.targetCount).map((q, i) => _qbNormalizeRow(q, i));
+  }
   qbState.activeQIdx = 0;
+  qbState.candidateTab = 'twins';
   qbState.step = 2;
   if (!qbState.title) {
     qbState.title = `[${qbState.course || qbState.subject}] ${qbState.grade} 맞춤 학습지`;
@@ -949,7 +1066,7 @@ function printQbWorkbook(wb) {
 // ==========================================
 function _qbRenderTopBar() {
   return `
-    <div class="bg-white border-b border-slate-200 sticky top-[112px] lg:top-[112px] z-30">
+    <div class="bg-white border-b border-slate-200 relative z-20 shadow-2xs">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2 sm:gap-3">
           <div class="flex items-center gap-2 pr-3 border-r border-slate-200">
@@ -957,8 +1074,8 @@ function _qbRenderTopBar() {
             <span class="font-black text-[#1A365D] text-sm sm:text-base hidden sm:inline">1318 문제은행</span>
           </div>
           <button onclick="qbSwitchView('list')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition ${qbState.view === 'list' ? 'bg-[#1A365D] text-white' : 'text-slate-600 hover:bg-slate-100'}">내 학습지</button>
-          <button onclick="qbSwitchView('wizard')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition flex items-center gap-1 ${qbState.view === 'wizard' ? 'bg-[#00B0E1] text-white shadow-sm' : 'bg-[#e8f9fd] text-[#0095C2] hover:bg-[#00B0E1] hover:text-white'}">
-            <span>+ 학습지 만들기</span>
+          <button onclick="qbSwitchView('wizard')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition flex items-center gap-1 ${qbState.view === 'wizard' ? 'bg-[#00B0E1] text-white shadow-sm' : 'bg-[#00B0E1] text-white hover:bg-[#0095C2] shadow-sm'}">
+            <span>+ 새 학습지 만들기</span>
           </button>
         </div>
         <button onclick="navigateTo('home')" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">홈으로</button>
@@ -1037,11 +1154,16 @@ function _qbRenderListView() {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#e8f9fd] text-[#0095C2] text-[11px] font-extrabold mb-2">전과목 맞춤 출제 &amp; 판서 강의모드</span>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#e8f9fd] text-[#0095C2] text-[11px] font-extrabold mb-2">학교 기출 + 쌍둥이(3문항) &amp; 핵심 개념 강의모드</span>
           <h1 class="text-2xl sm:text-3xl font-black text-[#1A365D] tracking-tight">내 학습지 보관함</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">만든 학습지는 바로 <b>강의모드(판서·칠판모드)</b>로 열어 수업하거나 A4 PDF로 출력할 수 있습니다.</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">기출·쌍둥이 문제를 조합해 새 학습지를 만들고, <b>강의모드</b>에서 빨간 <b>핵심 개념</b> 버튼으로 바로 인포그래픽 수업을 하세요.</p>
         </div>
-        <div class="text-xs font-bold text-slate-500">총 <span class="text-[#1A365D] font-black">${filtered.length}</span>개 학습지</div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span class="text-xs font-bold text-slate-500">총 <span class="text-[#1A365D] font-black">${filtered.length}</span>개 학습지</span>
+          <button onclick="qbSwitchView('wizard')" class="px-5 py-3 rounded-2xl bg-[#00B0E1] hover:bg-[#0095C2] text-white text-sm font-black shadow-md shadow-[#00B0E1]/25 transition flex items-center gap-1.5">
+            <span>＋</span><span>새 학습지 만들기</span>
+          </button>
+        </div>
       </div>
 
       <!-- 필터 바 -->
@@ -1200,6 +1322,35 @@ function _qbRenderStep1() {
             </div>
 
             <div>
+              <label class="block text-xs font-black text-[#1A365D] mb-2">문항 출처 필터 (기출 · 쌍둥이)</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${[
+                  { id: '전체', label: '전체 (기출+쌍둥이)' },
+                  { id: '학교기출', label: '학교 기출만' },
+                  { id: '쌍둥이변형', label: '쌍둥이만' }
+                ].map(o => `
+                  <button onclick="qbState.sourceTypeFilter='${o.id}';renderQuestionBank()" class="py-2 px-1 rounded-xl text-[11px] font-extrabold border transition ${
+                    qbState.sourceTypeFilter === o.id ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-slate-600 border-slate-200 hover:border-violet-300'
+                  }">${o.label}</button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-black text-[#1A365D] mb-2">쌍둥이 자동 묶음 출제</label>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${[
+                  { v: 0, label: '개별' },
+                  { v: 1, label: '+쌍둥이1' },
+                  { v: 2, label: '+쌍둥이2' },
+                  { v: 3, label: '+쌍둥이3' }
+                ].map(o => `
+                  <button onclick="qbState.twinBundle=${o.v};renderQuestionBank()" class="py-2 rounded-xl text-[11px] font-extrabold border transition ${
+                    qbState.twinBundle === o.v ? 'bg-[#0D9488] text-white border-[#0D9488]' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-300'
+                  }">${o.label}</button>`).join('')}
+              </div>
+            </div>
+
+            <div>
               <label class="block text-xs font-black text-[#1A365D] mb-2">배열 방식</label>
               <select onchange="qbState.sortMode=this.value" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
                 <option value="balanced" ${qbState.sortMode === 'balanced' ? 'selected' : ''}>단원 균등 분배</option>
@@ -1211,8 +1362,8 @@ function _qbRenderStep1() {
 
           <div class="pt-4 border-t border-slate-100 space-y-3">
             <div class="flex items-center justify-between text-xs px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="font-bold text-slate-600">${usingBuiltin ? '체험 문항 은행 연결됨' : '문제은행 DB 매칭'}</span>
-              <span class="font-black text-[#0D9488]">${pool.length}문항 보유</span>
+              <span class="font-bold text-slate-600">${usingBuiltin ? '체험 기출·쌍둥이 연결됨' : '문제은행 DB 매칭'}</span>
+              <span class="font-black text-[#0D9488]">기출 ${pool.filter(q => !(q.source_type === '쌍둥이변형' || q.twin_index > 0)).length} · 쌍둥이 ${pool.filter(q => (q.source_type === '쌍둥이변형' || q.twin_index > 0)).length}</span>
             </div>
             <button onclick="qbGoToStep2()" class="w-full py-3.5 rounded-2xl bg-[#1A365D] hover:bg-[#13294b] text-white text-sm font-black shadow-md transition">
               2단계: 문항 구성·교체 →
@@ -1229,21 +1380,30 @@ function _qbRenderStep2() {
   const all = qbState.dbCache[qbState.subject] || [];
   const usedIds = new Set(qs.map(q => q.id));
 
-  let cands = all.filter(q => {
+  let cands = [];
+  if (qbState.candidateTab === 'twins' && activeQ) {
+    cands = _qbGetTwinsFor(activeQ, all);
     if (qbState.candidateSearch) {
       const s = qbState.candidateSearch.toLowerCase();
-      if (!`${q.stem} ${q.unit || ''} ${q.passage || ''}`.toLowerCase().includes(s)) return false;
+      cands = cands.filter(q => `${q.stem} ${q.unit || ''} ${q.passage || ''}`.toLowerCase().includes(s));
     }
-    if (qbState.candidateTab === 'same' && activeQ && activeQ.unit) {
-      return q.unit === activeQ.unit;
-    }
-    if (qbState.candidateTab === 'hard') {
-      return q.type === '서술형' || q.level === '상' || q.level === '중상';
-    }
-    return true;
-  });
-  if (!cands.length) cands = all;
-  cands = cands.slice(0, 30);
+  } else {
+    cands = all.filter(q => {
+      if (qbState.candidateSearch) {
+        const s = qbState.candidateSearch.toLowerCase();
+        if (!`${q.stem} ${q.unit || ''} ${q.passage || ''}`.toLowerCase().includes(s)) return false;
+      }
+      if (qbState.candidateTab === 'same' && activeQ && activeQ.unit) {
+        return q.unit === activeQ.unit;
+      }
+      if (qbState.candidateTab === 'hard') {
+        return q.type === '서술형' || q.level === '상' || q.level === '중상';
+      }
+      return true;
+    });
+    if (!cands.length) cands = all;
+    cands = cands.slice(0, 30);
+  }
 
   return `
     <div class="space-y-4">
@@ -1269,8 +1429,9 @@ function _qbRenderStep2() {
                   <div class="flex items-center justify-between gap-2 mb-1.5">
                     <div class="flex items-center gap-1.5">
                       <span class="text-xs font-black text-[#1A365D]">${String(i + 1).padStart(2, '0')}번</span>
+                      ${_qbSourceBadge(q)}
                       <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${lc.chip}">${_qbEscape(q.level)}</span>
-                      <span class="text-[10px] text-slate-400 font-semibold truncate max-w-[140px]">${_qbEscape(q.unit || '')}</span>
+                      <span class="text-[10px] text-slate-400 font-semibold truncate max-w-[120px]">${_qbEscape(q.unit || '')}</span>
                     </div>
                     <div class="flex items-center gap-1" onclick="event.stopPropagation()">
                       <button onclick="qbMoveDraftQ(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="w-6 h-6 rounded border border-slate-200 bg-white text-[10px] disabled:opacity-30">↑</button>
@@ -1290,13 +1451,14 @@ function _qbRenderStep2() {
         <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col max-h-[680px]">
           <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1">
+              <div class="flex flex-wrap items-center gap-1">
                 ${[
-                  { id: 'same', label: '같은 단원 후보' },
+                  { id: 'twins', label: '👯 쌍둥이 3문항' },
+                  { id: 'same', label: '같은 단원' },
                   { id: 'all', label: '과목 전체' },
                   { id: 'hard', label: '서술형·고난도' }
                 ].map(t => `<button onclick="qbState.candidateTab='${t.id}';renderQuestionBank()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
-                  qbState.candidateTab === t.id ? 'bg-[#1A365D] text-white' : 'text-slate-600 hover:bg-slate-200/70'
+                  qbState.candidateTab === t.id ? (t.id === 'twins' ? 'bg-violet-600 text-white' : 'bg-[#1A365D] text-white') : 'text-slate-600 hover:bg-slate-200/70'
                 }">${t.label}</button>`).join('')}
               </div>
               <span class="text-[11px] font-bold text-[#0095C2]">${qbState.activeQIdx + 1}번 교체 대상</span>
@@ -1311,6 +1473,7 @@ function _qbRenderStep2() {
                 <div class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#00B0E1]/60 transition">
                   <div class="flex items-center justify-between gap-2 mb-1.5">
                     <div class="flex items-center gap-1.5 min-w-0">
+                      ${_qbSourceBadge(c)}
                       <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${lc.chip}">${_qbEscape(c.level)}</span>
                       <span class="text-[10px] text-slate-500 font-semibold truncate">${_qbEscape(c.unit || '')}</span>
                       ${inUse ? '<span class="text-[10px] text-teal-600 font-bold">수록됨</span>' : ''}

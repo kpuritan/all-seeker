@@ -453,3 +453,54 @@ body {
 .lm-switch.on::after {
   transform: translateX(16px);
 }
+
+/* 핵심 개념 인포그래픽 카드 (라이트 / 칠판모드) */
+.lm-concept-card {
+  background: #ffffff;
+  border: 1.5px solid #fecaca;
+  border-radius: 18px;
+  padding: 18px 20px;
+}
+
+.lm-chalkboard .lm-concept-card {
+  background: #0f172a;
+  border-color: #7f1d1d;
+  color: #f8fafc;
+}
+
+.lm-concept-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.lm-concept-table th,
+.lm-concept-table td {
+  border: 1px solid #cbd5e1;
+  padding: 7px 10px;
+  text-align: center;
+}
+
+.lm-concept-table th {
+  background: #f1f5f9;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.lm-chalkboard .lm-concept-table th,
+.lm-chalkboard .lm-concept-table td {
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.lm-chalkboard .lm-concept-table th {
+  background: #1e293b;
+  color: #38bdf8;
+}
+
+.lm-svg-wrap svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+}

@@ -11,6 +11,7 @@ const lmState = {
   open: false,
   workbook: null,
   idx: 0,
+  viewMode: 'question', // 'question' | 'concept'
   sidebarOpen: true,
   showSolution: false,
   hideChoices: false,
@@ -37,6 +38,11 @@ const lmState = {
 };
 
 function _lmGetQKey(q, idx) {
+  const base = String((q && q.id) || `q_${idx}`);
+  return lmState.viewMode === 'concept' ? `${base}__concept` : base;
+}
+
+function _lmGetBaseQKey(q, idx) {
   return String((q && q.id) || `q_${idx}`);
 }
 
@@ -135,6 +141,7 @@ function openLectureModeDirect(wbObj, startIndex = 0) {
   lmState.open = true;
   lmState.workbook = wbObj;
   lmState.idx = Math.max(0, Math.min(startIndex, wbObj.questions.length - 1));
+  lmState.viewMode = 'question';
   lmState.showSolution = false;
   lmState.hideChoices = false;
   lmState.shapeMenuOpen = false;
@@ -209,6 +216,7 @@ function _lmHandleKeydown(e) {
   if (e.key === 'ArrowLeft') { e.preventDefault(); lmGo(lmState.idx - 1); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); lmGo(lmState.idx + 1); }
   else if (e.key.toLowerCase() === 's') { lmToggleSolution(); }
+  else if (e.key.toLowerCase() === 'c') { lmToggleConceptView(); }
   else if (e.key.toLowerCase() === 'b') { lmToggleChalkboard(); }
   else if (e.key.toLowerCase() === 'p') { lmSetTool('pen', true); }
   else if (e.key.toLowerCase() === 'm') { lmSetTool('highlighter', true); }
@@ -228,12 +236,36 @@ function lmGo(nextIdx) {
   const total = lmState.workbook.questions.length;
   if (nextIdx < 0 || nextIdx >= total) return;
   lmState.idx = nextIdx;
+  lmState.viewMode = 'question';
   lmState.extraSpace = 260;
   lmState.shapeMenuOpen = false;
   lmState.settingsOpen = false;
   renderLectureMode();
   const sw = document.getElementById('lmStageWrap');
   if (sw) sw.scrollTop = 0;
+}
+
+function lmOpenConceptView() {
+  lmState.viewMode = 'concept';
+  lmState.shapeMenuOpen = false;
+  lmState.settingsOpen = false;
+  renderLectureMode();
+  const sw = document.getElementById('lmStageWrap');
+  if (sw) sw.scrollTop = 0;
+}
+
+function lmBackToQuestion() {
+  lmState.viewMode = 'question';
+  lmState.shapeMenuOpen = false;
+  lmState.settingsOpen = false;
+  renderLectureMode();
+  const sw = document.getElementById('lmStageWrap');
+  if (sw) sw.scrollTop = 0;
+}
+
+function lmToggleConceptView() {
+  if (lmState.viewMode === 'concept') lmBackToQuestion();
+  else lmOpenConceptView();
 }
 
 function lmToggleSidebar() {
@@ -428,7 +460,8 @@ function renderLectureMode() {
 
   const sidebarItems = qs.map((item, i) => {
     const active = i === lmState.idx;
-    const hasInk = (_lmGetBucket(_lmGetQKey(item, i)).strokes.length > 0);
+    const baseKey = _lmGetBaseQKey(item, i);
+    const hasInk = (_lmGetBucket(baseKey).strokes.length > 0) || (_lmGetBucket(`${baseKey}__concept`).strokes.length > 0);
     const shortStem = String(item.stem || '').replace(/\s+/g, ' ').slice(0, 42);
     return `
       <button onclick="lmGo(${i})" class="w-full text-left p-3 rounded-xl border transition relative ${
@@ -548,7 +581,70 @@ function renderLectureMode() {
           <div id="lmPaper" class="lm-paper p-6 sm:p-9">
             <canvas id="lmDrawCanvas" class="lm-draw-canvas lm-passive"></canvas>
 
-            <div class="relative z-10">
+            ${lmState.viewMode === 'concept' ? (() => {
+              const info = (typeof getConceptInfographicForQuestion === 'function')
+                ? getConceptInfographicForQuestion(q)
+                : { title: '핵심 개념 정리', subtitle: q.unit || '', badge: q.subject, formula: '', keyPoints: [q.explanation || ''], compareRows: [], examTrap: q.avoidTip || '', svg: '' };
+              const tableHtml = (Array.isArray(info.compareRows) && info.compareRows.length > 1)
+                ? `<div class="mt-4 overflow-x-auto"><table class="lm-concept-table">
+                    <thead><tr>${info.compareRows[0].map(h => `<th>${_lmEscape(h)}</th>`).join('')}</tr></thead>
+                    <tbody>${info.compareRows.slice(1).map(row => `<tr>${row.map(c => `<td>${_lmEscape(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+                  </table></div>` : '';
+              return `
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b ${isChalk ? 'border-slate-700' : 'border-red-200'}">
+                    <button onclick="lmBackToQuestion()" class="relative z-30 px-4 py-2 rounded-xl bg-[#1A365D] hover:bg-[#0f2544] text-white text-sm font-black shadow-sm transition flex items-center gap-1.5">
+                      <span>←</span><span>문제로 돌아가기</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                      <span class="px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold">${String(lmState.idx + 1).padStart(2, '0')}번 핵심 개념 강의</span>
+                      <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isChalk ? 'bg-slate-800 text-sky-300' : 'bg-red-50 text-red-700'}">${_lmEscape(info.badge || q.subject)}</span>
+                    </div>
+                  </div>
+
+                  <div class="lm-concept-card space-y-5">
+                    <div>
+                      <h2 class="text-xl sm:text-2xl font-black ${isChalk ? 'text-white' : 'text-[#1A365D]'}">${_lmEscape(info.title)}</h2>
+                      ${info.subtitle ? `<p class="text-sm mt-1 ${isChalk ? 'text-slate-300' : 'text-slate-600'}">${_lmEscape(info.subtitle)}</p>` : ''}
+                    </div>
+
+                    ${info.imageUrl
+                      ? `<div class="flex justify-center"><img src="${_lmEscape(info.imageUrl)}" class="max-w-full max-h-[360px] object-contain rounded-xl ${isChalk && lmState.invertFigsInChalk ? 'lm-fig-invert' : ''}"></div>`
+                      : (info.svg ? `<div class="lm-svg-wrap">${info.svg}</div>` : '')}
+
+                    ${info.formula ? `
+                      <div class="px-4 py-3 rounded-xl border font-extrabold text-sm text-center ${isChalk ? 'bg-[#0b172c] border-sky-700 text-sky-300' : 'bg-[#eff6ff] border-blue-200 text-[#1e3a8a]'}">
+                        ${_lmEscape(info.formula)}
+                      </div>` : ''}
+
+                    ${Array.isArray(info.keyPoints) && info.keyPoints.length ? `
+                      <div class="space-y-2">
+                        <div class="text-xs font-black ${isChalk ? 'text-teal-300' : 'text-teal-700'}">핵심 원리 요약</div>
+                        <ul class="space-y-1.5 text-sm leading-relaxed ${isChalk ? 'text-slate-100' : 'text-slate-800'}">
+                          ${info.keyPoints.map(pt => `<li class="flex gap-2"><span class="text-red-500 font-black">•</span><span>${_lmEscape(pt)}</span></li>`).join('')}
+                        </ul>
+                      </div>` : ''}
+
+                    ${tableHtml}
+
+                    ${info.examTrap ? `
+                      <div class="lm-avoid-card rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
+                        <span class="font-black ${isChalk ? 'text-amber-300' : 'text-amber-800'}">⚠️ 내신 함정 포인트: </span>
+                        <span class="${isChalk ? 'text-amber-100' : 'text-amber-950'}">${_lmEscape(info.examTrap)}</span>
+                      </div>` : ''}
+                  </div>
+
+                  <div class="mt-5 flex items-center justify-between gap-2">
+                    <button onclick="lmBackToQuestion()" class="relative z-30 px-5 py-2.5 rounded-xl bg-[#1A365D] hover:bg-[#0f2544] text-white text-sm font-black transition">← 문제로 돌아가기 (C)</button>
+                    <button onclick="lmAddExtraSpace()" class="relative z-30 px-3 py-2 rounded-xl border text-xs font-bold transition ${isChalk ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">+ 판서 공간 늘리기</button>
+                  </div>
+
+                  <div style="height:${lmState.extraSpace}px;" class="mt-5 rounded-2xl border border-dashed flex items-end justify-center pb-3 ${isChalk ? 'border-slate-800/80 text-slate-600' : 'border-slate-200 text-slate-300'}">
+                    <span class="text-[11px] font-semibold">개념 설명 판서 여백</span>
+                  </div>
+                </div>`;
+            })() : `
+            <div>
               <!-- 문항 헤더 -->
               <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b ${isChalk ? 'border-slate-700' : 'border-slate-200'}">
                 <div class="flex flex-wrap items-center gap-2">
@@ -557,10 +653,15 @@ function renderLectureMode() {
                   ${_lmLevelBadge(q.level)}
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isChalk ? 'bg-slate-800 text-teal-300' : 'bg-teal-50 text-teal-700'}">${_lmEscape(q.type || '객관식')}</span>
                 </div>
-                ${(isChalk && q.image_url) ? `
-                  <button onclick="lmToggleFigInvert()" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold border-slate-600 hover:bg-slate-800 text-slate-200">
-                    ${lmState.invertFigsInChalk ? '그림 원본색 보기' : '그림 칠판보정'}
-                  </button>` : ''}
+                <div class="relative z-30 flex items-center gap-2">
+                  <button onclick="lmOpenConceptView()" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black shadow-sm shadow-red-600/25 transition flex items-center gap-1" title="핵심 개념 인포그래픽 강의 (C)">
+                    <span>🔥</span><span>핵심 개념</span>
+                  </button>
+                  ${(isChalk && q.image_url) ? `
+                    <button onclick="lmToggleFigInvert()" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold border-slate-600 hover:bg-slate-800 text-slate-200">
+                      ${lmState.invertFigsInChalk ? '그림 원본색 보기' : '그림 칠판보정'}
+                    </button>` : ''}
+                </div>
               </div>
 
               <!-- 지문 (국어/영어 등) -->
@@ -583,17 +684,20 @@ function renderLectureMode() {
               <!-- 선지 -->
               ${choicesHtml}
 
-              <!-- 해설 토글 버튼 -->
+              <!-- 해설 토글 버튼 + 빨간 핵심 개념 버튼 -->
               <div class="mt-7 pt-5 border-t flex flex-wrap items-center justify-between gap-3 ${isChalk ? 'border-slate-800' : 'border-slate-100'}">
-                <div class="flex items-center gap-2">
+                <div class="relative z-30 flex flex-wrap items-center gap-2">
                   <button onclick="lmToggleSolution()" class="px-4 py-2 rounded-xl text-sm font-extrabold transition shadow-xs ${
                     lmState.showSolution
                       ? (isChalk ? 'bg-amber-500 text-slate-950 hover:bg-amber-400' : 'bg-slate-900 text-white hover:bg-slate-800')
                       : (isChalk ? 'bg-[#00B0E1] text-slate-950 hover:bg-sky-300' : 'bg-[#00B0E1] text-white hover:bg-[#0095C2]')
                   }">${lmState.showSolution ? '정답·해설 닫기' : '정답·해설 보기'}</button>
+                  <button onclick="lmOpenConceptView()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-black shadow-sm transition flex items-center gap-1.5">
+                    <span>🔥</span><span>핵심 개념</span>
+                  </button>
                   <button onclick="lmAddExtraSpace()" class="px-3 py-2 rounded-xl border text-xs font-bold transition ${isChalk ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">+ 판서 공간 늘리기</button>
                 </div>
-                <span class="text-[11px] opacity-60 hidden sm:inline">단축키: ←/→ 이동 · S 해설 · B 칠판 · P 펜 · M 형광펜 · E 지우개 · K 레이저</span>
+                <span class="text-[11px] opacity-60 hidden sm:inline">단축키: ←/→ 이동 · C 핵심개념 · S 해설 · B 칠판 · P 펜</span>
               </div>
 
               <!-- 정답 & 해설 & 오답피하기 -->
@@ -604,6 +708,7 @@ function renderLectureMode() {
                 <span class="text-[11px] font-semibold">판서 여백 영역</span>
               </div>
             </div>
+            `}
           </div>
         </div>
       </main>
@@ -1095,7 +1200,8 @@ function _lmUpdateSidebarDots() {
   document.querySelectorAll('.lm-q-dot').forEach(dot => {
     const i = parseInt(dot.getAttribute('data-qdot'), 10);
     const q = lmState.workbook.questions[i];
-    const has = q && _lmGetBucket(_lmGetQKey(q, i)).strokes.length > 0;
+    const baseKey = q ? _lmGetBaseQKey(q, i) : '';
+    const has = q && ((_lmGetBucket(baseKey).strokes.length > 0) || (_lmGetBucket(`${baseKey}__concept`).strokes.length > 0));
     dot.classList.toggle('hidden', !has);
   });
 }
