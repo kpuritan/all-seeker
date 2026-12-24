@@ -62,6 +62,9 @@ function _lmEscape(str) {
 }
 
 function _lmFormatMultiline(str) {
+  if (typeof qbFormatRichBlockHtml === 'function') {
+    return qbFormatRichBlockHtml(str, { chalk: !!lmState.chalkboard, tableFontSize: '0.88em' });
+  }
   return _lmEscape(str).replace(/\n/g, '<br>');
 }
 

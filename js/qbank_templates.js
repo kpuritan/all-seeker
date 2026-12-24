@@ -268,6 +268,113 @@ function _qbTplEsc(str) {
 }
 
 /**
+ * 발문·지문 내 파이프 표(| ... |, [표]) 및 <보기> 블록을 출판 교재 수준의 표·박스로 변환 (XSS 100% 방어)
+ */
+function qbFormatRichBlockHtml(rawStr, opts = {}) {
+  const src = String(rawStr == null ? '' : rawStr).replace(/\r\n/g, '\n');
+  if (!src) return '';
+  const isChalk = !!opts.chalk;
+  const thBg = isChalk ? '#1E293B' : (opts.headerBg || '#F1F5F9');
+  const thColor = isChalk ? '#E2E8F0' : (opts.headerColor || '#0F172A');
+  const tdBg = isChalk ? 'rgba(15,23,42,0.55)' : '#FFFFFF';
+  const tdColor = isChalk ? '#F8FAFC' : '#1E293B';
+  const borderCol = isChalk ? '#475569' : '#CBD5E1';
+  const bogiBg = isChalk ? 'rgba(15,23,42,0.6)' : '#F8FAFC';
+  const bogiLabelBg = isChalk ? '#1E293B' : '#FFFFFF';
+  const fsTable = opts.tableFontSize || '0.9em';
+
+  const isPipeRow = (ln) => {
+    const t = ln.trim();
+    if (!t || !t.includes('|')) return false;
+    return t.split('|').length >= 2;
+  };
+  const isSepRow = (ln) => /^[\s|:\-─━]+$/.test(ln.trim()) && ln.includes('-');
+  const parseCells = (ln) => {
+    let t = ln.trim();
+    if (t.startsWith('[') && t.endsWith(']') && t.includes('|')) {
+      t = t.slice(1, -1).trim();
+    }
+    if (t.startsWith('|')) t = t.slice(1);
+    if (t.endsWith('|')) t = t.slice(0, -1);
+    return t.split('|').map(c => c.trim());
+  };
+
+  const lines = src.split('\n');
+  const out = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const cur = lines[i].trim();
+
+    // 1) 단독 [표] 라벨 바로 뒤 파이프 표
+    if (cur === '[표]' && i + 1 < lines.length && isPipeRow(lines[i + 1])) {
+      i++;
+      continue;
+    }
+
+    // 2) 연속 파이프 표 (2줄 이상)
+    if (isPipeRow(lines[i]) && i + 1 < lines.length && (isPipeRow(lines[i + 1]) || isSepRow(lines[i + 1]))) {
+      const tblLines = [];
+      while (i < lines.length && (isPipeRow(lines[i]) || isSepRow(lines[i]))) {
+        if (!isSepRow(lines[i])) tblLines.push(parseCells(lines[i]));
+        i++;
+      }
+      if (tblLines.length >= 1) {
+        const colCount = Math.max(...tblLines.map(r => r.length));
+        const rowsHtml = tblLines.map((row, ri) => {
+          const padded = row.concat(Array(Math.max(0, colCount - row.length)).fill(''));
+          return `<tr>${padded.map(cell => ri === 0
+            ? `<th style="border:1px solid ${borderCol};background:${thBg};color:${thColor};padding:4px 7px;font-weight:800;text-align:center;">${_qbTplEsc(cell)}</th>`
+            : `<td style="border:1px solid ${borderCol};background:${tdBg};color:${tdColor};padding:4px 7px;text-align:center;">${_qbTplEsc(cell)}</td>`
+          ).join('')}</tr>`;
+        }).join('');
+        out.push(`<div style="margin:7px 0;break-inside:avoid;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:${fsTable};line-height:1.5;">${rowsHtml}</table></div>`);
+        continue;
+      }
+    }
+
+    // 3) <보기> 박스
+    if (cur === '<보기>' || cur === '〈보기〉') {
+      i++;
+      const bogiItems = [];
+      while (i < lines.length) {
+        const bt = lines[i].trim();
+        if (!bt && bogiItems.length > 0 && i + 1 < lines.length && /^\(단\s*,/.test(lines[i + 1].trim())) {
+          i++;
+          break;
+        }
+        if (/^\(단\s*,/.test(bt) && bogiItems.length > 0) {
+          break;
+        }
+        if (bt) bogiItems.push(bt);
+        i++;
+      }
+      if (bogiItems.length) {
+        out.push(
+          `<div style="position:relative;margin:10px 0 6px;padding:10px 11px 8px;border:1px solid ${borderCol};border-radius:7px;background:${bogiBg};break-inside:avoid;">` +
+            `<span style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);padding:0 8px;background:${bogiLabelBg};border:1px solid ${borderCol};border-radius:999px;font-size:0.78em;font-weight:800;color:${thColor};line-height:1.4;">&lt;보기&gt;</span>` +
+            `<div style="line-height:1.68;color:${tdColor};">${bogiItems.map(line => `<div>${_qbTplEsc(line)}</div>`).join('')}</div>` +
+          `</div>`
+        );
+        continue;
+      }
+    }
+
+    // 4) 일반 줄
+    if (cur === '') {
+      if (out.length && !out[out.length - 1].endsWith('</div>')) {
+        out.push('<div style="height:4px;"></div>');
+      }
+    } else {
+      out.push(`<span>${_qbTplEsc(lines[i])}</span><br>`);
+    }
+    i++;
+  }
+
+  return out.join('').replace(/(?:<br>)+$/g, '');
+}
+
+/**
  * 상단 필 헤더 (디자인 폼 `개념설명.jpg`, `문제.jpg` 100% 시각 재현)
  * compact=true면 Step 3 미리보기용 축소 크기
  */
@@ -626,7 +733,11 @@ function qbRenderStep3PreviewHtml(state) {
                   <b style="color:${t.qNumColor};font-size:${cols === 3 ? 7.4 : 8.4}px;">${String(idx + 1).padStart(2, '0')}.</b>
                   ${state.showLevel ? `<span style="font-size:5.8px;padding:0.5px 3px;border-radius:3px;background:${t.conceptTagBg};color:${t.conceptTagText};font-weight:800;margin:0 2px;">${_qbTplEsc(q.level || '중')}</span>` : ''}
                   ${state.showUnit && q.unit ? `<span style="font-size:5.6px;color:#64748B;margin-right:2px;">[${_qbTplEsc(q.unit)}]</span>` : ''}
-                  ${_qbTplEsc(String(q.stem || '').slice(0, cols === 3 ? 48 : 76))}${String(q.stem || '').length > (cols === 3 ? 48 : 76) ? '…' : ''}
+                  ${(() => {
+                    const cleanPreview = String(q.stem || '').split(/\n\s*(?:\[표\]|\||<보기>|〈보기〉)/)[0].replace(/\s+/g, ' ').trim();
+                    const lim = cols === 3 ? 48 : 76;
+                    return _qbTplEsc(cleanPreview.slice(0, lim)) + (cleanPreview.length > lim ? '…' : '');
+                  })()}
                 </div>
                 ${q.image_url ? `<div style="text-align:center;margin:3px 0;"><img src="${_qbTplEsc(q.image_url)}" style="max-width:92%;max-height:${cols === 3 ? 34 : 46}px;object-fit:contain;display:inline-block;"></div>` : ''}
                 ${Array.isArray(q.choices) && q.choices.length
@@ -720,9 +831,9 @@ function printQbWorkbookV2(wb) {
           <span style="font-weight:800;font-size:${cols === 3 ? '9.5pt' : '10.8pt'};color:${t.qNumColor};margin-right:4px;">${String(i + 1).padStart(2, '0')}.</span>
           ${wb.showLevel !== false && q.level ? `<span style="font-size:7.2pt;font-weight:800;padding:1px 5px;border-radius:4px;background:${t.conceptTagBg};color:${t.conceptTagText};margin-right:4px;vertical-align:middle;">${_qbTplEsc(q.level)}</span>` : ''}
           ${wb.showUnit !== false && q.unit ? `<span style="font-size:7.2pt;color:#64748B;margin-right:4px;">[${_qbTplEsc(q.unit)}]</span>` : ''}
-          ${_qbTplEsc(q.stem).replace(/\n/g, '<br>')}
+          ${qbFormatRichBlockHtml(q.stem, { headerBg: t.primarySoft, headerColor: t.primaryDark, tableFontSize: fsChoice })}
         </div>
-        ${q.passage ? `<div style="margin:7px 0;padding:9px 11px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:7px;font-size:${fsChoice};line-height:1.75;color:#1E293B;word-break:keep-all;">${_qbTplEsc(q.passage).replace(/\n/g, '<br>')}</div>` : ''}
+        ${q.passage ? `<div style="margin:7px 0;padding:9px 11px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:7px;font-size:${fsChoice};line-height:1.75;color:#1E293B;word-break:keep-all;">${qbFormatRichBlockHtml(q.passage, { headerBg: t.primarySoft, headerColor: t.primaryDark, tableFontSize: fsChoice })}</div>` : ''}
         ${q.image_url ? `<div style="text-align:center;margin:9px 0;"><img src="${_qbTplEsc(q.image_url)}" alt="문항 그림" style="max-width:96%;max-height:${cols === 3 ? '150px' : '220px'};object-fit:contain;display:inline-block;"></div>` : ''}
         ${isObj
           ? `<div style="margin-top:6px;padding-left:4px;font-size:${fsChoice};line-height:1.76;color:#1E293B;">${q.choices.map(c => `<div style="margin-bottom:2px;word-break:keep-all;">${_qbTplEsc(c)}</div>`).join('')}</div>`
