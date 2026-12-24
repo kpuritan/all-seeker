@@ -473,10 +473,10 @@ async function _qbFetchSubjectQuestions(subject) {
   if (!rows.length && window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL && window.APP_CONFIG.SUPABASE_ANON_KEY) {
     try {
       let merged = [];
-      for (let page = 0; page < 10; page++) {
+      for (let page = 0; page < 20; page++) {
         const from = page * 1000;
         const to = from + 999;
-        const url = `${window.APP_CONFIG.SUPABASE_URL}/rest/v1/questions?select=*&subject=eq.${encodeURIComponent(subject)}&order=exam_year.desc.nullslast,created_at.desc&offset=${from}&limit=1000`;
+        const url = `${window.APP_CONFIG.SUPABASE_URL}/rest/v1/questions?select=*&subject=eq.${encodeURIComponent(subject)}&order=exam_year.desc.nullslast,created_at.desc,id.asc&offset=${from}&limit=1000`;
         const res = await fetch(url, { headers: { apikey: window.APP_CONFIG.SUPABASE_ANON_KEY } });
         if (!res.ok) break;
         const data = await res.json();
@@ -1063,6 +1063,7 @@ function printQbWorkbook(wb) {
 // 렌더링 (내 학습지 / 3단계 위저드)
 // ==========================================
 function _qbRenderTopBar() {
+  const isAdm = typeof isAdminUser === 'function' && isAdminUser();
   return `
     <div class="bg-white border-b border-slate-200 relative z-20 shadow-2xs">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
@@ -1076,7 +1077,10 @@ function _qbRenderTopBar() {
             <span>+ 새 학습지 만들기</span>
           </button>
         </div>
-        <button onclick="navigateTo('home')" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">홈으로</button>
+        <div class="flex items-center gap-2">
+          ${isAdm ? `<button onclick="openAdminQBankManager(qbState.subject)" class="px-3 py-1.5 rounded-xl bg-[#1A365D] hover:bg-slate-800 text-white text-xs font-extrabold whitespace-nowrap">🛠️ 문항 관리</button>` : ''}
+          <button onclick="navigateTo('home')" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">홈으로</button>
+        </div>
       </div>
     </div>`;
 }
@@ -1377,6 +1381,7 @@ function _qbRenderStep2() {
   const activeQ = qs[qbState.activeQIdx];
   const all = qbState.dbCache[qbState.subject] || [];
   const usedIds = new Set(qs.map(q => q.id));
+  const isAdm = typeof isAdminUser === 'function' && isAdminUser();
 
   let cands = [];
   if (qbState.candidateTab === 'twins' && activeQ) {
@@ -1432,6 +1437,7 @@ function _qbRenderStep2() {
                       <span class="text-[10px] text-slate-400 font-semibold truncate max-w-[120px]">${_qbEscape(q.unit || '')}</span>
                     </div>
                     <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                      ${isAdm ? `<button onclick="openQBankQuestionEditor('${_qbEscape(q.id)}', { source: 'qbank' })" class="px-1.5 h-6 rounded border border-[#00B0E1]/40 bg-[#eefbfe] text-[#0095C2] hover:bg-[#00B0E1] hover:text-white text-[10px] font-extrabold transition" title="문항 글씨·그림 수정">✏️ 수정</button>` : ''}
                       <button onclick="qbMoveDraftQ(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="w-6 h-6 rounded border border-slate-200 bg-white text-[10px] disabled:opacity-30">↑</button>
                       <button onclick="qbMoveDraftQ(${i}, 1)" ${i === qs.length - 1 ? 'disabled' : ''} class="w-6 h-6 rounded border border-slate-200 bg-white text-[10px] disabled:opacity-30">↓</button>
                       <button onclick="qbDeleteDraftQ(${i})" class="w-6 h-6 rounded border border-slate-200 bg-white text-rose-500 hover:bg-rose-50 text-[10px]" title="삭제">✕</button>
@@ -1477,6 +1483,7 @@ function _qbRenderStep2() {
                       ${inUse ? '<span class="text-[10px] text-teal-600 font-bold">수록됨</span>' : ''}
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
+                      ${isAdm ? `<button onclick="openQBankQuestionEditor('${_qbEscape(c.id)}', { source: 'qbank' })" class="px-2 py-1 rounded-lg border border-slate-200 hover:border-[#00B0E1] hover:text-[#0095C2] bg-white text-slate-600 text-[10px] font-bold transition" title="문항 글씨·그림 수정">✏️</button>` : ''}
                       <button onclick="qbReplaceWithCandidate('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#e8f9fd] hover:bg-[#00B0E1] text-[#0095C2] hover:text-white text-[11px] font-extrabold transition">교체</button>
                       <button onclick="qbAddCandidate('${c.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-900 hover:text-white text-slate-700 text-[11px] font-extrabold transition">+ 추가</button>
                     </div>

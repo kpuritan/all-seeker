@@ -3,6 +3,7 @@
  * 화면에서 메뉴만 숨기는 것이 아니라, DB의 보안 규칙(RLS)이 관리자만 쓰기를 허용합니다.
  */
 const adminState = {
+  activeTab: 'products', // 'products' | 'qbank'
   editingId: null,   // 수정 중인 자료 id (null이면 신규 등록)
   showForm: false,
   removeImages: {},  // 저장 때 지울 이미지 칸 (예: { af_thumb: true })
@@ -27,6 +28,32 @@ function isAdminUser() {
   return !!(authState.user && authState.profile && authState.profile.role === 'admin');
 }
 
+function adminSwitchTab(tab) {
+  adminState.activeTab = tab === 'qbank' ? 'qbank' : 'products';
+  renderApp();
+  if (adminState.activeTab === 'qbank' && typeof qbaEnsureLoaded === 'function') {
+    qbaEnsureLoaded(false);
+  }
+}
+
+function openAdminQBankManager(subject) {
+  if (!isAdminUser()) {
+    if (typeof showToast === 'function') showToast('관리자 로그인이 필요합니다.', 'error');
+    return;
+  }
+  adminState.activeTab = 'qbank';
+  if (subject && typeof qbAdminState !== 'undefined') {
+    qbAdminState.subject = subject;
+    qbAdminState.course = '전체';
+    qbAdminState.unit = '전체';
+    qbAdminState.subUnit = '전체';
+    qbAdminState.familyRootId = null;
+    qbAdminState.page = 1;
+  }
+  navigateTo('admin');
+  if (typeof qbaEnsureLoaded === 'function') qbaEnsureLoaded(false);
+}
+
 function renderAdminPage() {
   if (!authState.client) {
     return adminNotice('로그인 서버가 연결되지 않았습니다.');
@@ -42,24 +69,32 @@ function renderAdminPage() {
   }
 
   const items = catalogState.dbProducts;
+  const activeTab = adminState.activeTab === 'qbank' ? 'qbank' : 'products';
   const editing = adminState.editingId
     ? items.find(p => p.id === adminState.editingId)
     : null;
 
-  if (authState.user && adminState.filesLoadedForUser !== authState.user.id && !adminState.filesLoading) {
+  if (activeTab === 'products' && authState.user && adminState.filesLoadedForUser !== authState.user.id && !adminState.filesLoading) {
     setTimeout(() => adminLoadFiles(false), 0);
   }
 
   return `
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-2xl font-black text-slate-900">관리자 페이지</h1>
-          <p class="text-xs text-slate-500 mt-1">자료를 등록하면 사이트에 바로 반영됩니다. (현재 DB 등록 ${items.length}개)</p>
+          <p class="text-xs text-slate-500 mt-1">${activeTab === 'qbank' ? '문제은행 문항의 글씨·선지·정답·해설·그림을 클릭 한 번으로 바로 수정할 수 있습니다.' : `자료를 등록하면 사이트에 바로 반영됩니다. (현재 DB 등록 ${items.length}개)`}</p>
         </div>
-        <button onclick="adminOpenForm(null)" class="px-4 py-2.5 bg-[#1A365D] text-white rounded-xl text-sm font-bold hover:bg-slate-800">+ 새 자료 등록</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <button type="button" onclick="adminSwitchTab('products')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${activeTab === 'products' ? 'bg-[#1A365D] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">📦 마켓 자료 관리 (${items.length})</button>
+            <button type="button" onclick="adminSwitchTab('qbank')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${activeTab === 'qbank' ? 'bg-[#00B0E1] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">📝 문제은행 문항 관리</button>
+          </div>
+          ${activeTab === 'products' ? `<button onclick="adminOpenForm(null)" class="px-4 py-2.5 bg-[#1A365D] text-white rounded-xl text-sm font-bold hover:bg-slate-800">+ 새 자료 등록</button>` : ''}
+        </div>
       </div>
 
+      ${activeTab === 'qbank' ? (typeof renderAdminQBankTab === 'function' ? renderAdminQBankTab() : adminNotice('문제은행 관리자 모듈을 불러오는 중입니다...')) : `
       ${catalogState.source === 'demo' ? `
         <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
           아직 DB에 공개된 자료가 없어서, 사이트 화면에는 <b>데모(가짜) 자료</b>가 보이고 있습니다.
@@ -101,6 +136,7 @@ function renderAdminPage() {
           </tbody>
         </table>
       </div>
+      `}
     </div>`;
 }
 

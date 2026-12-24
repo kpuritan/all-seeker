@@ -193,6 +193,7 @@ function closeLectureMode() {
 
 function _lmHandleKeydown(e) {
   if (!lmState.open) return;
+  if (document.getElementById('qbAdminEditorModal')) return;
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -657,6 +658,10 @@ function renderLectureMode() {
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isChalk ? 'bg-slate-800 text-teal-300' : 'bg-teal-50 text-teal-700'}">${_lmEscape(q.type || '객관식')}</span>
                 </div>
                 <div class="relative z-30 flex items-center gap-2">
+                  ${(typeof isAdminUser === 'function' && isAdminUser()) ? `
+                    <button onclick="openQBankQuestionEditor(lmState.workbook.questions[lmState.idx], { source: 'lecture' })" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ${isChalk ? 'bg-slate-800 border-sky-500/60 text-sky-300 hover:bg-slate-700' : 'bg-white border-slate-300 text-[#1A365D] hover:bg-slate-50'}" title="관리자 문항 글씨·그림 바로 수정">
+                      <span>✏️</span><span>문항 수정</span>
+                    </button>` : ''}
                   <button onclick="lmOpenConceptView()" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black shadow-sm shadow-red-600/25 transition flex items-center gap-1" title="핵심 개념 인포그래픽 강의 (C)">
                     <span>🔥</span><span>핵심 개념</span>
                   </button>

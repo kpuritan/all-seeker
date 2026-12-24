@@ -52,9 +52,12 @@ async function handleSession(session) {
   // 관리자 폼이 열려 있는 동안 탭 전환/파일 선택 창 복귀로 토큰이 갱신될 때
   // renderApp()이 실행되면 입력값과 첨부한 PDF가 날아가므로 실제 계정/권한 변경 시에만 다시 그립니다.
   const identityChanged = (prevUid !== newUid) || (prevIsAdmin !== newIsAdmin);
-  const formOpen = (typeof adminState !== 'undefined' && adminState.showForm);
+  const formOpen = (typeof adminState !== 'undefined' && adminState.showForm) || (typeof qbAdminState !== 'undefined' && qbAdminState.modalOpen);
   if (typeof appState !== 'undefined' && appState.currentPage === 'admin' && typeof renderApp === 'function') {
     if (!formOpen || identityChanged) renderApp();
+  }
+  if (typeof appState !== 'undefined' && appState.currentPage === 'qbank' && identityChanged && typeof renderQuestionBank === 'function') {
+    renderQuestionBank();
   }
 
   // 로그인 사용자가 바뀔 때만 자료를 다시 불러옵니다. (관리자는 비공개 자료도 보임)
