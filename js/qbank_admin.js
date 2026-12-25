@@ -26,6 +26,7 @@ const qbAdminState = {
   // 목록/필터 상태
   subject: '과학',
   course: '전체',
+  publisher: '전체',
   unit: '전체',
   subUnit: '전체',
   sourceType: '전체',
@@ -313,6 +314,7 @@ function qbaGetFilteredList() {
       return true;
     }
     if (qbAdminState.course !== '전체' && (q.course || '') !== qbAdminState.course) return false;
+    if (qbAdminState.publisher !== '전체' && (q.publisher || '') !== qbAdminState.publisher) return false;
     if (qbAdminState.unit !== '전체' && (q.unit || '') !== qbAdminState.unit) return false;
     if (qbAdminState.subUnit !== '전체' && (q.sub_unit || '') !== qbAdminState.subUnit) return false;
     if (qbAdminState.sourceType !== '전체' && (q.source_type || '학교기출') !== qbAdminState.sourceType) return false;
@@ -331,6 +333,7 @@ function qbaGetFilteredList() {
 function qbaSetSubject(subj) {
   qbAdminState.subject = subj;
   qbAdminState.course = '전체';
+  qbAdminState.publisher = '전체';
   qbAdminState.unit = '전체';
   qbAdminState.subUnit = '전체';
   qbAdminState.familyRootId = null;
@@ -366,6 +369,7 @@ function qbaOnSearchInput(val) {
 
 function qbaResetFilters() {
   qbAdminState.course = '전체';
+  qbAdminState.publisher = '전체';
   qbAdminState.unit = '전체';
   qbAdminState.subUnit = '전체';
   qbAdminState.sourceType = '전체';
@@ -430,6 +434,7 @@ function renderAdminQBankTab() {
     : ['국어', '영어', '수학', '과학', '사회', '한국사'];
   const all = _qbaGetQuestionsForSubject(qbAdminState.subject);
   const tax = _qbaGetTaxonomyOptions(qbAdminState.subject, qbAdminState.course, qbAdminState.unit, qbAdminState.subUnit);
+  const publishersList = Array.from(new Set(all.map(q => q.publisher).filter(Boolean))).sort();
   const filtered = qbaGetFilteredList();
   const total = filtered.length;
   const maxPage = Math.max(1, Math.ceil(total / qbAdminState.pageSize));
@@ -464,6 +469,7 @@ function renderAdminQBankTab() {
             <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${lc.chip}">${_qbaEsc(q.level || '중')}</span>
             <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">${_qbaEsc(q.type || '객관식')}</span>
             ${q.course ? `<span class="text-[11px] font-bold text-[#1A365D]">${_qbaEsc(q.course)}</span>` : ''}
+            ${q.publisher ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">${_qbaEsc(q.publisher)}</span>` : ''}
             ${q.unit ? `<span class="text-[11px] text-slate-500">· ${_qbaEsc(q.unit)}</span>` : ''}
             ${q.sub_unit ? `<span class="text-[11px] text-teal-700 font-semibold">· ${_qbaEsc(q.sub_unit)}</span>` : ''}
             ${!isUuid ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">체험 내장</span>` : ''}
@@ -563,6 +569,11 @@ function renderAdminQBankTab() {
             <option value="서술형" ${qbAdminState.type === '서술형' ? 'selected' : ''}>서술형</option>
           </select>
         </div>
+        ${publishersList.length ? `
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-slate-500 mr-1">출판사:</span>
+            ${['전체', ...publishersList].map(p => `<button type="button" onclick="qbaSetFilter('publisher', ${_qbaEsc(JSON.stringify(p))})" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${qbAdminState.publisher === p ? 'bg-[#00B0E1] text-white border-[#00B0E1]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#00B0E1]'}">${_qbaEsc(p)}</button>`).join('')}
+          </div>` : ''}
 
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
@@ -610,6 +621,7 @@ function _qbaCreateEmptyDraft() {
     subject: subj,
     grade: '고1',
     course: qbAdminState.course !== '전체' ? qbAdminState.course : (tax.courses[0] || ''),
+    publisher: qbAdminState.publisher !== '전체' ? qbAdminState.publisher : '',
     unit: qbAdminState.unit !== '전체' ? qbAdminState.unit : (tax.units[0] || ''),
     sub_unit: qbAdminState.subUnit !== '전체' ? qbAdminState.subUnit : '',
     level: '중',
@@ -644,6 +656,7 @@ function _qbaNormalizeToDraft(src) {
     subject: src.subject || qbAdminState.subject || '과학',
     grade: src.grade || '고1',
     course: src.course || '',
+    publisher: src.publisher || '',
     unit: src.unit || '',
     sub_unit: src.sub_unit || '',
     level: src.level || '중',
@@ -977,6 +990,7 @@ function _qbaRenderModalContent() {
               <select onchange="qbaDraftMeta('source_type', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold bg-white">
                 ${QBA_SOURCE_TYPES.map(t => `<option value="${t}" ${d.source_type === t ? 'selected' : ''}>${t}</option>`).join('')}
               </select>
+              <input type="text" value="${_qbaEsc(d.publisher || '')}" oninput="qbAdminState.draft.publisher=this.value;_qbaCheckDirty()" placeholder="출판사" class="w-28 px-2 py-1 rounded-lg border border-slate-200 text-[11px] bg-white">
               <input type="text" value="${_qbaEsc(d.school_name)}" oninput="qbAdminState.draft.school_name=this.value;_qbaCheckDirty()" placeholder="학교명" class="w-28 px-2 py-1 rounded-lg border border-slate-200 text-[11px] bg-white">
               <input type="number" value="${_qbaEsc(d.exam_year)}" oninput="qbAdminState.draft.exam_year=this.value;_qbaCheckDirty()" placeholder="연도" class="w-20 px-2 py-1 rounded-lg border border-slate-200 text-[11px] bg-white">
               <input type="text" value="${_qbaEsc(d.semester)}" oninput="qbAdminState.draft.semester=this.value;_qbaCheckDirty()" placeholder="학기" class="w-24 px-2 py-1 rounded-lg border border-slate-200 text-[11px] bg-white">
@@ -1862,6 +1876,7 @@ async function qbaSaveQuestion(goNext = false) {
       subject: d.subject || '과학',
       grade: d.grade || '고1',
       course: d.course || null,
+      publisher: d.publisher ? String(d.publisher).trim() : null,
       unit: d.unit || null,
       sub_unit: d.sub_unit || null,
       level: d.level || '중',

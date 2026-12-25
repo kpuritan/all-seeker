@@ -50,14 +50,16 @@ const QB_UNIT_TREE = {
   '국어': {
     '고1': {
       '공통국어1': [
-        { major: '1. 문학의 이해와 감상', subs: ['현대시 화자와 표현', '고전시가와 시조', '현대소설 서술상 특징', '고전소설 인물과 갈등'] },
-        { major: '2. 독서의 방법', subs: ['사실적·추론적 읽기', '비판적 읽기와 논증'] },
-        { major: '3. 음운과 규범', subs: ['음운 체계와 음운 변동', '한글 맞춤법과 표준 발음'] },
-        { major: '4. 화법과 작문', subs: ['대화의 원리와 설득', '고쳐쓰기와 논증 글쓰기'] }
+        { major: '1. 문학의 이해와 감상', subs: ['현대시 화자와 표현', '고전시가와 시조·가사', '현대소설 서술과 인물·갈등', '고전소설과 서사 갈래', '수필·극 갈래와 문학의 수용'] },
+        { major: '2. 독서와 매체', subs: ['사실적·추론적 읽기', '비판적·주제 통합적 읽기', '매체 자료의 수용과 생산'] },
+        { major: '3. 문법과 국어 규범', subs: ['음운 체계와 음운 변동', '품사와 단어·어휘의 특성', '문장·담화와 문법 요소', '한글 맞춤법과 표준 발음'] },
+        { major: '4. 화법과 작문', subs: ['대화의 원리와 발표·토론·협상', '상황에 맞는 글쓰기와 고쳐쓰기'] }
       ],
       '공통국어2': [
-        { major: '1. 한국 문학의 흐름', subs: ['향과·고려가요·시조', '조선 가사와 판소리계 소설'] },
-        { major: '2. 문법 요소와 국어사', subs: ['높임·시간·피동·사동', '중세 국어의 특징'] }
+        { major: '1. 한국 문학의 흐름과 성찰', subs: ['향가·고려가요·시조', '조선 가사와 판소리계 소설'] },
+        { major: '2. 논증과 매체 비평', subs: ['논증 평가와 주제 통합적 읽기', '매체 비평과 복합양식 텍스트'] },
+        { major: '3. 문법 요소와 국어사', subs: ['높임·시간·피동·사동', '중세 국어의 특징'] },
+        { major: '4. 설득과 소통의 화법·작문', subs: ['협상·토론과 설득 전략', '보고·논증 글쓰기와 윤리'] }
       ]
     }
   },
@@ -137,37 +139,37 @@ const QB_BUILTIN_BANK = {
       answer: '①',
       explanation: '①번 역시 호격 조사(~아, ~야)와 영탄적 어조를 통해 화자의 절절한 감정을 직접 드러냅니다.',
       avoidTip: '②~⑤는 모두 객관적 정보 전달이나 규범 진술로, 서정적·영탄적 어조와 구분됩니다.' },
-    { id: 'kr_02', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '중', type: '객관식', source_type: '학교기출', twin_index: 0,
+    { id: 'kr_02', subject: '국어', grade: '고1', unit: '3. 문법과 국어 규범', level: '중', type: '객관식', source_type: '학교기출', twin_index: 0,
       stem: '다음 중 ‘국물[궁물]’과 동일한 유형의 음운 변동이 일어나는 단어는?',
       choices: ['① 신라[실라]', '② 칼날[칼랄]', '③ 밥물[밤물]', '④ 같이[가치]', '⑤ 좋소[조ː쏘]'],
       answer: '③',
       explanation: '‘국물[궁물]’은 파열음 ㄱ이 뒤의 비음 ㅁ을 만나 비음 ㅇ으로 바뀌는 비음화(교체)입니다. ‘밥물[밤물]’ 역시 ㅂ→ㅁ으로 비음화됩니다.',
       avoidTip: '① 신라·② 칼날은 유음화, ④ 같이는 구개음화, ⑤ 좋소는 거센소리되기(또는 탈락·된소리되기)입니다. 모두 같은 ‘교체’라도 세부 명칭을 구별해야 합니다.' },
-    { id: 'kr_02_t1', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '중', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_02', twin_index: 1,
+    { id: 'kr_02_t1', subject: '국어', grade: '고1', unit: '3. 문법과 국어 규범', level: '중', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_02', twin_index: 1,
       stem: '[쌍둥이 1] 다음 중 ‘먹는[멍는]’과 같은 음운 변동이 일어나는 예는?',
       choices: ['① 닫는[단는]', '② 설날[설랄]', '③ 해돋이[해도지]', '④ 입학[이팍]', '⑤ 놓아[노아]'],
       answer: '①',
       explanation: '‘먹는[멍는]’과 ‘닫는[단는]’은 모두 앞의 파열음이 뒤의 비음 ㄴ을 만나 비음으로 바뀌는 비음화(교체)입니다.',
       avoidTip: '설날(유음화), 해돋이(구개음화), 입학(축약), 놓아(ㅎ 탈락)와 혼동하지 않도록 조음 방법을 함께 확인하세요.' },
-    { id: 'kr_02_t2', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '중상', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_02', twin_index: 2,
+    { id: 'kr_02_t2', subject: '국어', grade: '고1', unit: '3. 문법과 국어 규범', level: '중상', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_02', twin_index: 2,
       stem: '[쌍둥이 2] ‘작년[장년]’과 음운 변동의 결과 음운 개수 변화가 같은 것은?',
       choices: ['① 옳지[올치]', '② 좋다[조타]', '③ 난로[날로]', '④ 솜이불[솜니불]', '⑤ 값어치[가버치]'],
       answer: '③',
       explanation: '‘작년[장년]’(비음화)과 ‘난로[날로]’(유음화)는 모두 교체이므로 음운 개수 변화가 0입니다.',
       avoidTip: '축약(옳지, 좋다)과 탈락(값어치)은 −1, 첨가(솜이불)는 +1입니다. 변동 전후 개수를 직접 세어 보세요.' },
-    { id: 'kr_02_t3', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '상', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_02', twin_index: 3,
+    { id: 'kr_02_t3', subject: '국어', grade: '고1', unit: '3. 문법과 국어 규범', level: '상', type: '객관식', source_type: '쌍둥이변형', parent_question_id: 'kr_02', twin_index: 3,
       stem: '[쌍둥이 3] 비음화가 적용되는 표준 발음의 짝으로 옳지 않은 것은?',
       choices: ['① 국밥 → [궁밥]', '② 깎는 → [깡는]', '③ 독립 → [동닙]', '④ 백로 → [뱅노]', '⑤ 앞마당 → [암마당]'],
       answer: '①',
       explanation: '‘국밥’은 비음 환경이 아니므로 된소리되기만 적용되어 [국빱]으로 발음됩니다.',
       avoidTip: '비음화는 반드시 뒤(또는 앞)에 비음 ㄴ·ㅁ이 있을 때 일어납니다. ‘ㄱ+ㅂ’은 비음화가 아닌 된소리되기입니다.' },
-    { id: 'kr_03', subject: '국어', grade: '고1', unit: '3. 음운과 규범', level: '중상', type: '객관식', source_type: '학교기출', twin_index: 0,
+    { id: 'kr_03', subject: '국어', grade: '고1', unit: '3. 문법과 국어 규범', level: '중상', type: '객관식', source_type: '학교기출', twin_index: 0,
       stem: '표준 발음법에 따른 음운 변동의 결과가 옳지 않은 것은?',
       choices: ['① 닫히다 → [다치다]', '② 흙하고 → [흑카고]', '③ 꽂히다 → [꼬치다]', '④ 읊조리다 → [읍쪼리다]', '⑤ 낯익다 → [나딕따]'],
       answer: '⑤',
       explanation: '‘낯익다’는 음절의 끝소리 규칙(ㅊ→ㄷ) 후 앞말에 ㄴ이 첨가되어 [낟닉따], 다시 비음화로 [난닉따]로 발음됩니다.',
       avoidTip: '합성어·파생어에서 앞말이 자음으로 끝나고 뒷말이 ‘이·야·여·요·유’로 시작하면 ㄴ 첨가 가능성이 높습니다. 끝소리 규칙만 적용하고 멈추지 마세요!' },
-    { id: 'kr_04', subject: '국어', grade: '고1', unit: '2. 독서의 방법', level: '하', type: '객관식', source_type: '학교기출', twin_index: 0,
+    { id: 'kr_04', subject: '국어', grade: '고1', unit: '2. 독서와 매체', level: '하', type: '객관식', source_type: '학교기출', twin_index: 0,
       passage: '어떤 주장이 타당성을 갖추려면 주장을 뒷받침하는 근거가 사실에 부합하고(신뢰성), 주장과 논리적으로 긴밀히 연결되며(관련성), 주장을 충분히 입증할 만한 양적·질적 수준을 지녀야 한다(충분성).',
       stem: '위 글의 내용과 일치하지 않는 것은?',
       choices: ['① 논증 평가에는 근거의 신뢰성이 고려된다.', '② 근거와 주장의 논리적 연결은 관련성에 해당한다.', '③ 사실과 다른 자료라도 양이 많으면 타당하다.', '④ 근거의 양적·질적 수준은 충분성과 연결된다.', '⑤ 타당한 논증은 여러 평가 기준을 충족해야 한다.'],
@@ -413,6 +415,7 @@ function _qbNormalizeRow(row, idx = 0) {
     subject: row.subject || qbState.subject,
     grade: row.grade || '고1',
     course: row.course || '',
+    publisher: row.publisher || '',
     unit: row.unit || '',
     sub_unit: row.sub_unit || '',
     school_name: row.school_name || '',
@@ -682,6 +685,7 @@ function _qbGetMatchingPool(subject = qbState.subject) {
     if (hasCourseMatches && q.course !== qbState.course) return false;
     // 2022 개정 선별·검수 문항(2023·2025)이 존재하는 과정은 구버전(exam_year=null) 문항 자동 제외
     if (hasModernVerified && !(Number(q.exam_year) >= 2023)) return false;
+    if (qbState.publisher && qbState.publisher !== '전체' && (q.publisher || '') !== qbState.publisher) return false;
     if (qbState.selectedLevels.length && !qbState.selectedLevels.includes(q.level)) return false;
     if (qbState.typeFilter !== '전체' && q.type !== qbState.typeFilter) return false;
     if (qbState.sourceTypeFilter !== '전체') {
@@ -784,6 +788,7 @@ async function qbSelectSubject(subj) {
 
 function qbSelectGrade(g) {
   qbState.grade = g;
+  qbState.publisher = '전체';
   qbState.selectedSubs = [];
   _qbSyncDefaultCourse();
   renderQuestionBank();
@@ -791,7 +796,13 @@ function qbSelectGrade(g) {
 
 function qbSelectCourse(c) {
   qbState.course = c;
+  qbState.publisher = '전체';
   qbState.selectedSubs = [];
+  renderQuestionBank();
+}
+
+function qbSelectPublisher(p) {
+  qbState.publisher = p || '전체';
   renderQuestionBank();
 }
 
@@ -1215,8 +1226,15 @@ function _qbRenderStep1() {
   const courses = _qbGetAvailableCourses();
   const majors = _qbGetCurrentMajors();
   const pool = _qbGetMatchingPool(qbState.subject);
-  const allLoaded = (qbState.dbCache[qbState.subject] || []).length;
-  const usingBuiltin = allLoaded > 0 && qbState.subject !== '과학' && allLoaded <= 6;
+  const allLoadedRows = qbState.dbCache[qbState.subject] || [];
+  const allLoaded = allLoadedRows.length;
+  const usingBuiltin = allLoaded > 0 && allLoaded <= 12 && !allLoadedRows.some(q => /^[0-9a-f]{8}-/i.test(String(q.id || '')));
+  const availablePublishers = Array.from(new Set(
+    allLoadedRows
+      .filter(q => !qbState.course || !allLoadedRows.some(x => x.course === qbState.course) || q.course === qbState.course)
+      .map(q => q.publisher)
+      .filter(Boolean)
+  )).sort();
 
   return `
     <div class="space-y-5">
@@ -1247,6 +1265,11 @@ function _qbRenderStep1() {
               ${courses.length ? `
                 <select onchange="qbSelectCourse(this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
                   ${courses.map(c => `<option value="${c}" ${qbState.course === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>` : ''}
+              ${availablePublishers.length ? `
+                <select onchange="qbSelectPublisher(this.value)" class="px-2.5 py-1.5 rounded-xl border border-[#00B0E1]/60 bg-[#eefbfe] text-[#1A365D] text-xs font-extrabold">
+                  <option value="전체" ${qbState.publisher === '전체' ? 'selected' : ''}>전체 출판사</option>
+                  ${availablePublishers.map(p => `<option value="${_qbEscape(p)}" ${qbState.publisher === p ? 'selected' : ''}>${_qbEscape(p)}</option>`).join('')}
                 </select>` : ''}
             </div>
           </div>
@@ -1443,6 +1466,8 @@ function _qbRenderStep2() {
                       <button onclick="qbDeleteDraftQ(${i})" class="w-6 h-6 rounded border border-slate-200 bg-white text-rose-500 hover:bg-rose-50 text-[10px]" title="삭제">✕</button>
                     </div>
                   </div>
+                  ${q.publisher ? `<div class="mb-1"><span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-blue-50 text-blue-700 border border-blue-200">${_qbEscape(q.publisher)}</span></div>` : ''}
+                  ${q.passage ? `<div class="mb-1.5 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 text-[10.5px] text-slate-600 truncate">📄 지문: ${_qbEscape(String(q.passage).replace(/\s+/g, ' ').slice(0, 55))}${String(q.passage).length > 55 ? '…' : ''}</div>` : ''}
                   <div class="text-xs text-slate-800 leading-relaxed line-clamp-3">${_qbEscape(q.stem)}</div>
                   ${q.image_url ? `<img src="${_qbEscape(q.image_url)}" class="mt-2 max-h-24 object-contain rounded border border-slate-100">` : ''}
                   ${qbState.showAllSolInStep2 ? `<div class="mt-2 p-2 rounded-lg bg-teal-50 text-[11px] text-teal-900"><b>정답 ${_qbEscape(q.answer)}</b> · ${_qbEscape(q.explanation).slice(0, 120)}</div>` : ''}
@@ -1488,6 +1513,8 @@ function _qbRenderStep2() {
                       <button onclick="qbAddCandidate('${c.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-900 hover:text-white text-slate-700 text-[11px] font-extrabold transition">+ 추가</button>
                     </div>
                   </div>
+                  ${c.publisher ? `<div class="mb-1"><span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-blue-50 text-blue-700 border border-blue-200">${_qbEscape(c.publisher)}</span></div>` : ''}
+                  ${c.passage ? `<div class="mb-1.5 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 text-[10.5px] text-slate-600 truncate">📄 지문: ${_qbEscape(String(c.passage).replace(/\s+/g, ' ').slice(0, 55))}${String(c.passage).length > 55 ? '…' : ''}</div>` : ''}
                   <div class="text-xs text-slate-700 leading-relaxed line-clamp-3">${_qbEscape(c.stem)}</div>
                   ${c.image_url ? `<img src="${_qbEscape(c.image_url)}" class="mt-2 max-h-20 object-contain rounded border border-slate-100">` : ''}
                 </div>`;

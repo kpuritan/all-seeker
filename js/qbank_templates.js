@@ -727,8 +727,13 @@ function qbRenderStep3PreviewHtml(state) {
       <div style="flex:1;display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));min-height:0;overflow:hidden;">
         ${buckets.map((list, ci) => `
           <div style="padding:8px ${cols === 3 ? 5 : 8}px;${ci > 0 ? `border-left:1.3px solid ${t.ruleColor};` : ''}overflow:hidden;">
-            ${list.map(({ q, idx }) => `
+            ${list.map(({ q, idx }) => {
+              const prevQ = idx > 0 ? sampleQs[idx - 1] : null;
+              const pTrim = String(q.passage || '').trim();
+              const showMiniPassage = !!pTrim && (!prevQ || String(prevQ.passage || '').trim() !== pTrim);
+              return `
               <div style="margin-bottom:${sp}px;">
+                ${showMiniPassage ? `<div style="font-size:${cols === 3 ? 5.6 : 6.1}px;line-height:1.45;color:#334155;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:4px;padding:3px 4px;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${_qbTplEsc(pTrim.replace(/\s+/g, ' '))}</div>` : ''}
                 <div style="font-size:${cols === 3 ? 6.6 : 7.4}px;line-height:1.55;color:#0F172A;">
                   <b style="color:${t.qNumColor};font-size:${cols === 3 ? 7.4 : 8.4}px;">${String(idx + 1).padStart(2, '0')}.</b>
                   ${state.showLevel ? `<span style="font-size:5.8px;padding:0.5px 3px;border-radius:3px;background:${t.conceptTagBg};color:${t.conceptTagText};font-weight:800;margin:0 2px;">${_qbTplEsc(q.level || '중')}</span>` : ''}
@@ -743,7 +748,8 @@ function qbRenderStep3PreviewHtml(state) {
                 ${Array.isArray(q.choices) && q.choices.length
                   ? `<div style="font-size:${cols === 3 ? 5.8 : 6.4}px;line-height:1.45;color:#334155;margin-top:2px;">${q.choices.slice(0, 5).map(c => `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_qbTplEsc(c)}</div>`).join('')}</div>`
                   : `<div style="height:18px;border:1px dashed #CBD5E1;border-radius:4px;margin-top:3px;"></div>`}
-              </div>`).join('')}
+              </div>`;
+            }).join('')}
           </div>`).join('')}
       </div>
       ${qbRenderFormFooter(t, (state.includeCover !== false ? 1 : 0) + (state.includeConcept !== false ? 1 : 0) + 1, true)}
@@ -820,31 +826,87 @@ function printQbWorkbookV2(wb) {
       ${c.examTrap ? `<div style="margin-top:6px;padding:4.5px 8px;border-radius:7px;background:${t.avoidBg};border:1px solid ${t.avoidBorder};font-size:8pt;line-height:1.45;color:${t.avoidText};"><b>내신 함정 주의:</b> ${_qbTplEsc(c.examTrap)}</div>` : ''}
     </div>`).join('');
 
-  // 학생용 문제지에는 학교 출처를 출력하지 않음
-  const questionBlocksHtml = qs.map((q, i) => {
-    const isObj = Array.isArray(q.choices) && q.choices.length > 0;
-    const fsStem = cols === 3 ? '8.4pt' : cols === 2 ? '9.3pt' : '10.2pt';
-    const fsChoice = cols === 3 ? '8pt' : cols === 2 ? '8.9pt' : '9.8pt';
-    return `
+  // 학생용 문제지에는 학교 출처를 출력하지 않음 + 국어 긴 지문/공통 지문 자동 묶기 & 문단 분할 렌더링
+  const fsStem = cols === 3 ? '8.4pt' : cols === 2 ? '9.3pt' : '10.2pt';
+  const fsChoice = cols === 3 ? '8pt' : cols === 2 ? '8.9pt' : '9.8pt';
+
+  const splitPassageChunks = (rawText, maxChars = 520) => {
+    const clean = String(rawText || '').replace(/\r\n/g, '\n').trim();
+    if (!clean) return [];
+    const paras = clean.split(/\n+/);
+    const chunks = [];
+    let buf = '';
+    for (const p of paras) {
+      const candidate = buf ? `${buf}\n${p}` : p;
+      if (buf && candidate.length > maxChars) {
+        chunks.push(buf);
+        buf = p;
+      } else {
+        buf = candidate;
+      }
+      while (buf.length > maxChars + 220) {
+        const cut = buf.lastIndexOf('.', maxChars + 120);
+        const idx = cut > maxChars * 0.55 ? cut + 1 : maxChars;
+        chunks.push(buf.slice(0, idx).trim());
+        buf = buf.slice(idx).trim();
+      }
+    }
+    if (buf) chunks.push(buf);
+    return chunks;
+  };
+
+  const qParts = [];
+  let qi = 0;
+  while (qi < qs.length) {
+    const q = qs[qi];
+    const pText = String(q.passage || '').trim();
+    let groupEnd = qi;
+    if (pText) {
+      while (groupEnd + 1 < qs.length && String(qs[groupEnd + 1].passage || '').trim() === pText) {
+        groupEnd++;
+      }
+      const startNo = String(qi + 1).padStart(2, '0');
+      const endNo = String(groupEnd + 1).padStart(2, '0');
+      const label = groupEnd > qi ? `[${startNo}~${endNo}] 다음 글을 읽고 물음에 답하시오.` : `[${startNo}] 다음 글을 읽고 물음에 답하시오.`;
+      qParts.push(`<div class="m-block" style="margin:6px 0 4px;padding:4px 8px;border-left:3.5px solid ${t.primary};background:${t.primarySoft};font-size:${fsStem};font-weight:800;color:${t.primaryDark};">${label}</div>`);
+
+      const pChunks = splitPassageChunks(pText, cols === 1 ? 780 : 500);
+      pChunks.forEach((chunk, ci) => {
+        const isFirst = ci === 0;
+        const isLast = ci === pChunks.length - 1;
+        const bt = isFirst ? '1px solid #CBD5E1' : '1px dashed #CBD5E1';
+        const bb = isLast ? '1px solid #CBD5E1' : 'none';
+        const rad = isFirst && isLast ? '7px' : (isFirst ? '7px 7px 0 0' : (isLast ? '0 0 7px 7px' : '0'));
+        const mb = isLast ? '10px' : '0';
+        qParts.push(`<div class="m-block" style="margin:0 0 ${mb};padding:8px 11px;background:#F8FAFC;border-left:1px solid #CBD5E1;border-right:1px solid #CBD5E1;border-top:${bt};border-bottom:${bb};border-radius:${rad};font-size:${fsChoice};line-height:1.78;color:#1E293B;word-break:keep-all;">${qbFormatRichBlockHtml(chunk, { headerBg: t.primarySoft, headerColor: t.primaryDark, tableFontSize: fsChoice })}</div>`);
+      });
+    }
+
+    for (let gj = qi; gj <= groupEnd; gj++) {
+      const gq = qs[gj];
+      const isObj = Array.isArray(gq.choices) && gq.choices.length > 0;
+      qParts.push(`
       <div class="m-block q-block" style="padding-bottom:${spacingPx}px;">
         <div style="font-size:${fsStem};line-height:1.78;color:#0F172A;word-break:keep-all;">
-          <span style="font-weight:800;font-size:${cols === 3 ? '9.5pt' : '10.8pt'};color:${t.qNumColor};margin-right:4px;">${String(i + 1).padStart(2, '0')}.</span>
-          ${wb.showLevel !== false && q.level ? `<span style="font-size:7.2pt;font-weight:800;padding:1px 5px;border-radius:4px;background:${t.conceptTagBg};color:${t.conceptTagText};margin-right:4px;vertical-align:middle;">${_qbTplEsc(q.level)}</span>` : ''}
-          ${wb.showUnit !== false && q.unit ? `<span style="font-size:7.2pt;color:#64748B;margin-right:4px;">[${_qbTplEsc(q.unit)}]</span>` : ''}
-          ${qbFormatRichBlockHtml(q.stem, { headerBg: t.primarySoft, headerColor: t.primaryDark, tableFontSize: fsChoice })}
+          <span style="font-weight:800;font-size:${cols === 3 ? '9.5pt' : '10.8pt'};color:${t.qNumColor};margin-right:4px;">${String(gj + 1).padStart(2, '0')}.</span>
+          ${wb.showLevel !== false && gq.level ? `<span style="font-size:7.2pt;font-weight:800;padding:1px 5px;border-radius:4px;background:${t.conceptTagBg};color:${t.conceptTagText};margin-right:4px;vertical-align:middle;">${_qbTplEsc(gq.level)}</span>` : ''}
+          ${wb.showUnit !== false && gq.unit ? `<span style="font-size:7.2pt;color:#64748B;margin-right:4px;">[${_qbTplEsc(gq.unit)}]</span>` : ''}
+          ${qbFormatRichBlockHtml(gq.stem, { headerBg: t.primarySoft, headerColor: t.primaryDark, tableFontSize: fsChoice })}
         </div>
-        ${q.passage ? `<div style="margin:7px 0;padding:9px 11px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:7px;font-size:${fsChoice};line-height:1.75;color:#1E293B;word-break:keep-all;">${qbFormatRichBlockHtml(q.passage, { headerBg: t.primarySoft, headerColor: t.primaryDark, tableFontSize: fsChoice })}</div>` : ''}
-        ${q.image_url ? `<div style="text-align:center;margin:9px 0;"><img src="${_qbTplEsc(q.image_url)}" alt="문항 그림" style="max-width:96%;max-height:${cols === 3 ? '150px' : '220px'};object-fit:contain;display:inline-block;"></div>` : ''}
+        ${gq.image_url ? `<div style="text-align:center;margin:9px 0;"><img src="${_qbTplEsc(gq.image_url)}" alt="문항 그림" style="max-width:96%;max-height:${cols === 3 ? '150px' : '220px'};object-fit:contain;display:inline-block;"></div>` : ''}
         ${isObj
-          ? `<div style="margin-top:6px;padding-left:4px;font-size:${fsChoice};line-height:1.76;color:#1E293B;">${q.choices.map(c => `<div style="margin-bottom:2px;word-break:keep-all;">${_qbTplEsc(c)}</div>`).join('')}</div>`
+          ? `<div style="margin-top:6px;padding-left:4px;font-size:${fsChoice};line-height:1.76;color:#1E293B;">${gq.choices.map(c => `<div style="margin-bottom:2px;word-break:keep-all;">${_qbTplEsc(c)}</div>`).join('')}</div>`
           : `<div style="margin-top:8px;border:1px solid #CBD5E1;border-radius:6px;padding:6px 10px;">
                <div style="font-size:7.4pt;font-weight:700;color:#94A3B8;margin-bottom:6px;">[답안 작성란]</div>
                <div style="border-bottom:1px dashed #CBD5E1;height:20px;"></div>
                <div style="border-bottom:1px dashed #CBD5E1;height:22px;"></div>
                <div style="border-bottom:1px dashed #CBD5E1;height:22px;"></div>
              </div>`}
-      </div>`;
-  }).join('');
+      </div>`);
+    }
+    qi = groupEnd + 1;
+  }
+  const questionBlocksHtml = qParts.join('');
 
   // 빠른 정답표 (정답·해설 1열 최상단)
   const quickGridHtml = `

@@ -635,6 +635,124 @@ const CONCEPT_INFOGRAPHICS = {
       </svg>`
   },
 
+  kr_narrative: {
+    title: '소설·수필·극 갈래 서술 & 갈등 구조도',
+    subtitle: '서술자 시점 · 인물 제시 방식 · 갈등 양상 한눈에 보기',
+    badge: '공통국어 · 서사/극/수필',
+    formula: '시점(위치×서술 범위) + 제시 방식(말하기 vs 보여주기) → 인물의 성격·주제',
+    keyPoints: [
+      '1인칭(나): 주인공 시점(내면 집중) vs 관찰자 시점(객관적 거리 유지, 궁금증 유발).',
+      '3인칭(그/그녀): 작가 관찰자 시점(외면 행동만 묘사) vs 전지적 작가 시점(모든 내면·사건 파악).',
+      '직접 제시(말하기): 서술자가 성격을 요약 설명 / 간접 제시(보여주기): 대화·행동·표정으로 독자가 추론.'
+    ],
+    compareRows: [
+      ['구분', '1인칭 (작품 안)', '3인칭 (작품 밖)'],
+      ['내면 모두/직접 서술', '1인칭 주인공 시점', '전지적 작가 시점'],
+      ['외면/관찰 중심', '1인칭 관찰자 시점', '3인칭 관찰자 시점'],
+      ['수필 vs 극 갈래', '글쓴이의 직접 경험·성찰', '서술자 없이 대사·행동으로 전개']
+    ],
+    examTrap: '“대화·행동을 통해 인물의 성격을 직접 요약 제시한다”는 틀린 선지입니다! 대화·행동은 간접 제시(보여주기)입니다.',
+    svg: `
+      <svg viewBox="0 0 680 195" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+        <rect x="0" y="0" width="680" height="195" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="190" y="30" font-size="13.5" font-weight="800" fill="#1e3a8a" text-anchor="middle">서술자 시점 4유형 매트릭스</text>
+        <rect x="28" y="42" width="155" height="62" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="105" y="68" font-size="12.5" font-weight="800" fill="#1e3a8a" text-anchor="middle">1인칭 주인공</text>
+        <text x="105" y="88" font-size="11" fill="#475569" text-anchor="middle">‘나’의 내면·심리 집중</text>
+        <rect x="195" y="42" width="155" height="62" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="272" y="68" font-size="12.5" font-weight="800" fill="#0f766e" text-anchor="middle">1인칭 관찰자</text>
+        <text x="272" y="88" font-size="11" fill="#475569" text-anchor="middle">‘나’가 타인을 관찰</text>
+        <rect x="28" y="114" width="155" height="62" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="105" y="140" font-size="12.5" font-weight="800" fill="#92400e" text-anchor="middle">전지적 작가</text>
+        <text x="105" y="160" font-size="11" fill="#475569" text-anchor="middle">모든 인물 속마음 서술</text>
+        <rect x="195" y="114" width="155" height="62" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+        <text x="272" y="140" font-size="12.5" font-weight="800" fill="#9f1239" text-anchor="middle">작가 관찰자</text>
+        <text x="272" y="160" font-size="11" fill="#475569" text-anchor="middle">객관적 행동·대화만</text>
+        <rect x="378" y="42" width="274" height="134" rx="12" fill="#0f172a"/>
+        <text x="515" y="70" font-size="13.5" font-weight="800" fill="#38bdf8" text-anchor="middle">인물 제시 방식 비교</text>
+        <text x="398" y="102" font-size="12" font-weight="700" fill="#fde047">• 직접 제시 (말하기 / 요약적)</text>
+        <text x="410" y="122" font-size="11" fill="#cbd5e1">서술자가 성격·심리를 단정 설명</text>
+        <text x="398" y="148" font-size="12" font-weight="700" fill="#6ee7b7">• 간접 제시 (보여주기 / 극적)</text>
+        <text x="410" y="166" font-size="11" fill="#cbd5e1">행동·대화·묘사로 독자가 스스로 추론</text>
+      </svg>`
+  },
+
+  kr_word_grammar: {
+    title: '품사 5기능 분류 & 단어 형성·형태소 트리',
+    subtitle: '형태(불변/가변) · 기능(체·용·수·관·독) · 합성어 vs 파생어',
+    badge: '공통국어 · 문법과 규범',
+    formula: '형태소(실질/형식 · 자립/의존) → 어근+어근(합성어) | 어근+접사(파생어)',
+    keyPoints: [
+      '불변어: 체언(명사·대명사·수사), 수식언(관형사·부사), 관계언(조사), 독립언(감탄사) / 가변어: 용언(동사·형용사), 서술격 조사(이다).',
+      '동사 vs 형용사 구별: 현재 시제 선어말 어미 ‘-는-/-ㄴ-’, 명령형 ‘-아라/-어라’, 청유형 ‘-자’ 결합 가능하면 동사!',
+      '품사(단어의 고유 성질: 명사·동사 등)와 문장 성분(문장 내 역할: 주어·서술어·관형어 등)을 반드시 구분하세요.'
+    ],
+    compareRows: [
+      ['기능', '포함 품사', '핵심 판별 팁'],
+      ['체언 / 관계언', '명사·대명사·수사 / 조사', '조사는 자립성 없으나 단어로 인정'],
+      ['용언 (가변)', '동사 · 형용사', '‘먹는다(O) 동사’ vs ‘예쁜다(X) 형용사’'],
+      ['수식언 / 독립언', '관형사·부사 / 감탄사', '관형사(체언 수식), 부사(용언 등 수식)']
+    ],
+    examTrap: '‘이다’는 조사(관계언)이지만 예외적으로 활용을 하는 가변어입니다. ‘관형사(새, 헌)’와 ‘관형어(예쁜, 나의)’도 혼동 금지!',
+    svg: `
+      <svg viewBox="0 0 680 195" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+        <rect x="0" y="0" width="680" height="195" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="340" y="30" font-size="14" font-weight="800" fill="#1e3a8a" text-anchor="middle">국어 9품사 · 5기능 한눈에 정리</text>
+        ${[
+          { x: 20, w: 120, t: '체언', d: '명사·대명사·수사', s: '불변어', c: '#2563eb', bg: '#eff6ff' },
+          { x: 150, w: 120, t: '용언', d: '동사 · 형용사', s: '가변어', c: '#e11d48', bg: '#fff1f2' },
+          { x: 280, w: 120, t: '수식언', d: '관형사 · 부사', s: '불변어', c: '#0d9488', bg: '#f0fdfa' },
+          { x: 410, w: 120, t: '관계언', d: '조사 (이다: 가변)', s: '의존·단어', c: '#d97706', bg: '#fffbeb' },
+          { x: 540, w: 120, t: '독립언', d: '감탄사', s: '불변어', c: '#7c3aed', bg: '#f5f3ff' }
+        ].map(b => `
+          <rect x="${b.x}" y="44" width="${b.w}" height="82" rx="12" fill="${b.bg}" stroke="${b.c}" stroke-width="2"/>
+          <text x="${b.x + b.w/2}" y="70" font-size="14" font-weight="800" fill="${b.c}" text-anchor="middle">${b.t}</text>
+          <text x="${b.x + b.w/2}" y="94" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">${b.d}</text>
+          <text x="${b.x + b.w/2}" y="113" font-size="10.5" fill="#475569" text-anchor="middle">${b.s}</text>
+        `).join('')}
+        <rect x="20" y="138" width="640" height="40" rx="10" fill="#0f172a"/>
+        <text x="340" y="163" font-size="12.5" font-weight="800" fill="#fde047" text-anchor="middle">단어 형성: 어근 + 어근 = 합성어 (밤낮, 뛰놀다)  |  어근 + 접사 = 파생어 (풋사과, 지우개)</text>
+      </svg>`
+  },
+
+  kr_reading_speech: {
+    title: '독서 논증 · 화법 대화 원리 · 작문 고쳐쓰기',
+    subtitle: '사실·추론·비판 읽기 / 협력·공손성 원리 / 매체 비평',
+    badge: '공통국어 · 독서/화법/작문/매체',
+    formula: '협력(양·질·관련·태도)  |  공손(요령·관용·칭찬·겸양·동의)  |  논증(타당·신뢰·공정)',
+    keyPoints: [
+      '독서 3단계: 사실적(명시 정보 확인) → 추론적(생략·함축 내용 파악) → 비판적(타당성·신뢰성·공정성 평가).',
+      '대화의 원리: 협력(양·질·관련성·태도) + 공손성(요령·관용·칭찬·겸양·동의의 격률).',
+      '작문 고쳐쓰기: 글의 수준(주제·통일성) → 문단 수준(연결·배열) → 문장·단어 수준(호응·중의성·맞춤법).'
+    ],
+    compareRows: [
+      ['원리', '핵심 내용', '위반/함정 사례'],
+      ['양 / 질의 격률', '적절한 정보량 / 진실성', '지나친 TMI·과장·거짓 근거'],
+      ['요령 / 관용 격률', '상대 부담↓ / 내 부담↓', '명령조 요청 / 자기 혜택만 강조'],
+      ['통일성 / 응집성', '주제 일관성 / 형식적 연결', '주제 벗어난 문장 삭제 문제']
+    ],
+    examTrap: '공손성의 원리에서 “상대의 체면과 이익을 높여 주는 것”은 칭찬·요령, “내 이익을 줄이고 부담을 떠안는 것”은 관용·겸양입니다.',
+    svg: `
+      <svg viewBox="0 0 680 185" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+        <rect x="0" y="0" width="680" height="185" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <rect x="24" y="34" width="196" height="118" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="122" y="64" font-size="14" font-weight="800" fill="#1e3a8a" text-anchor="middle">독서 · 논증 평가</text>
+        <text x="122" y="92" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">사실 → 추론 → 비판</text>
+        <text x="122" y="116" font-size="11.5" fill="#475569" text-anchor="middle">타당성 · 신뢰성 · 충분성</text>
+        <text x="122" y="136" font-size="11" fill="#2563eb" font-weight="700" text-anchor="middle">극단적 양보·인과 역전 주의</text>
+        <rect x="242" y="34" width="196" height="118" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="340" y="64" font-size="14" font-weight="800" fill="#0f766e" text-anchor="middle">화법 · 대화의 원리</text>
+        <text x="340" y="92" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">협력 원리 (4격률)</text>
+        <text x="340" y="116" font-size="11.5" fill="#475569" text-anchor="middle">공손성 원리 (5격률)</text>
+        <text x="340" y="136" font-size="11" fill="#0d9488" font-weight="700" text-anchor="middle">체면 유지 · 듣기 전략</text>
+        <rect x="460" y="34" width="196" height="118" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="558" y="64" font-size="14" font-weight="800" fill="#92400e" text-anchor="middle">작문 · 매체 비평</text>
+        <text x="558" y="92" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">글 → 문단 → 문장 → 단어</text>
+        <text x="558" y="116" font-size="11.5" fill="#475569" text-anchor="middle">통일성 · 응집성 · 호응</text>
+        <text x="558" y="136" font-size="11" fill="#d97706" font-weight="700" text-anchor="middle">복합양식 · 출처·편향 점검</text>
+      </svg>`
+  },
+
   // ==================== 영어 ====================
   en_grammar: {
     title: '고등 내신 영어 핵심 어법 & 연결어 공식',
@@ -787,7 +905,10 @@ function getConceptInfographicForQuestion(q) {
   const txt = `${q.unit || ''} ${q.sub_unit || ''} ${q.stem || ''} ${q.explanation || ''}`;
 
   if (subj === '국어') {
-    if (/음운|비음화|유음화|구개음화|첨가|탈락|축약|발음/.test(txt)) return CONCEPT_INFOGRAPHICS.kr_phonology;
+    if (/음운|비음화|유음화|구개음화|된소리|반모음|첨가|탈락|축약|발음|맞춤법|띄어쓰기|사이시옷|표준\s*발음/.test(txt)) return CONCEPT_INFOGRAPHICS.kr_phonology;
+    if (/품사|명사|대명사|수사|관형사|부사|조사|동사|형용사|형태소|합성어|파생어|어근|접사|어간|어미|높임|피동|사동|시제|문장\s*성분|중세\s*국어/.test(txt)) return CONCEPT_INFOGRAPHICS.kr_word_grammar;
+    if (/독서|논증|전개\s*방식|비판적|추론적|매체|카드\s*뉴스|협력\s*원리|공손성|발표|토론|협상|고쳐\s*쓰|초고|작문/.test(txt)) return CONCEPT_INFOGRAPHICS.kr_reading_speech;
+    if (/소설|서술자|시점|인물|갈등|직접\s*제시|간접\s*제시|수필|글쓴이|희곡|시나리오|대사|지시문|서사/.test(txt)) return CONCEPT_INFOGRAPHICS.kr_narrative;
     return CONCEPT_INFOGRAPHICS.kr_literature;
   }
   if (subj === '영어') return CONCEPT_INFOGRAPHICS.en_grammar;
